@@ -5,21 +5,21 @@
    "beds": 1,
    "sqft": 609,
    "price": 1867,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "121": {
    "plan": "C01",
    "beds": 3,
    "sqft": 1228,
    "price": 4271,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "129": {
    "plan": "ZA01 (MFTE) Income Restricted",
    "beds": 1,
    "sqft": 588,
    "price": 1867,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "144": {
    "plan": "A08",
@@ -33,35 +33,35 @@
    "beds": 1,
    "sqft": 659,
    "price": 1867,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "207": {
    "plan": "S04",
    "beds": 0,
    "sqft": 513,
    "price": 1643,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "218": {
    "plan": "ZA03 (MFTE) Income Restricted",
    "beds": 1,
    "sqft": 616,
    "price": 1867,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "224": {
    "plan": "B14",
    "beds": 2,
    "sqft": 1200,
    "price": 3264,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "225": {
    "plan": "S01",
    "beds": 0,
    "sqft": 557,
    "price": 1588,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "234": {
    "plan": "A08",
@@ -103,21 +103,21 @@
    "beds": 1,
    "sqft": 618,
    "price": 1867,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "307": {
    "plan": "ZS04 (MFTE) Income Restricted",
    "beds": 0,
    "sqft": 513,
    "price": 1488,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "321": {
    "plan": "C01",
    "beds": 3,
    "sqft": 1229,
    "price": 4411,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "338": {
    "plan": "A08",
@@ -126,40 +126,33 @@
    "price": 2046,
    "available_on": "2026-12-12"
   },
-  "354": {
-   "plan": "S02",
-   "beds": 0,
-   "sqft": 499,
-   "price": 1698,
-   "available_on": "2026-11-28"
-  },
   "361": {
    "plan": "ZA08 (MFTE) Income Restricted",
    "beds": 1,
    "sqft": 672,
    "price": 1867,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "378": {
    "plan": "ZA05 (MFTE) Income Restricted",
    "beds": 1,
    "sqft": 612,
    "price": 1867,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "402": {
    "plan": "ZA18D (MFTE) - Income Restricted",
    "beds": 1,
    "sqft": 834,
    "price": 1867,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "409": {
    "plan": "S03",
    "beds": 0,
    "sqft": 511,
    "price": 1718,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "411": {
    "plan": "S03",
@@ -173,14 +166,14 @@
    "beds": 1,
    "sqft": 629,
    "price": 1867,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "431": {
    "plan": "ZA01 (MFTE) Income Restricted",
    "beds": 1,
    "sqft": 664,
    "price": 1867,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "440": {
    "plan": "A08",
@@ -194,21 +187,21 @@
    "beds": 1,
    "sqft": 830,
    "price": 2814,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "453": {
    "plan": "B15",
    "beds": 2,
    "sqft": 1229,
    "price": 3434,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "458": {
    "plan": "A06",
    "beds": 1,
    "sqft": 667,
    "price": 1877,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "462": {
    "plan": "A08",
@@ -222,14 +215,14 @@
    "beds": 2,
    "sqft": 1072,
    "price": 2732,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "509": {
    "plan": "ZS03 (MFTE) Income Restricted",
    "beds": 0,
    "sqft": 511,
    "price": 1488,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "519": {
    "plan": "A11",
@@ -243,7 +236,7 @@
    "beds": 1,
    "sqft": 629,
    "price": 1867,
-   "available_on": "2026-11-27"
+   "available_on": "2026-11-28"
   },
   "543": {
    "plan": "S03",
