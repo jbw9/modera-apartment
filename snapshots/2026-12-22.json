@@ -1,0 +1,305 @@
+{
+ "units": {
+  "106": {
+   "plan": "S05",
+   "beds": 0,
+   "sqft": 562,
+   "price": 1676,
+   "available_on": "2027-01-07"
+  },
+  "115": {
+   "plan": "ZA03 (MFTE) Income Restricted",
+   "beds": 1,
+   "sqft": 609,
+   "price": 1867,
+   "available_on": "2026-12-22"
+  },
+  "129": {
+   "plan": "ZA01 (MFTE) Income Restricted",
+   "beds": 1,
+   "sqft": 588,
+   "price": 1867,
+   "available_on": "2026-12-22"
+  },
+  "144": {
+   "plan": "A08",
+   "beds": 1,
+   "sqft": 670,
+   "price": 2274,
+   "available_on": "2027-01-09"
+  },
+  "158": {
+   "plan": "ZA06 (MFTE) Income Restricted",
+   "beds": 1,
+   "sqft": 659,
+   "price": 1867,
+   "available_on": "2026-12-22"
+  },
+  "201": {
+   "plan": "ZA13 (MFTE) Income Restricted",
+   "beds": 1,
+   "sqft": 720,
+   "price": 1867,
+   "available_on": "2027-01-08"
+  },
+  "218": {
+   "plan": "ZA03 (MFTE) Income Restricted",
+   "beds": 1,
+   "sqft": 616,
+   "price": 1867,
+   "available_on": "2026-12-22"
+  },
+  "234": {
+   "plan": "A08",
+   "beds": 1,
+   "sqft": 637,
+   "price": 2175,
+   "available_on": "2026-12-31"
+  },
+  "239": {
+   "plan": "S03",
+   "beds": 0,
+   "sqft": 513,
+   "price": 1684,
+   "available_on": "2027-01-07"
+  },
+  "243": {
+   "plan": "S03",
+   "beds": 0,
+   "sqft": 511,
+   "price": 1680,
+   "available_on": "2026-12-22"
+  },
+  "250": {
+   "plan": "B03",
+   "beds": 2,
+   "sqft": 972,
+   "price": 2902,
+   "available_on": "2027-01-13"
+  },
+  "270": {
+   "plan": "B06",
+   "beds": 2,
+   "sqft": 1003,
+   "price": 2977,
+   "available_on": "2026-12-22"
+  },
+  "286": {
+   "plan": "A14",
+   "beds": 1,
+   "sqft": 746,
+   "price": 2305,
+   "available_on": "2027-01-15"
+  },
+  "304": {
+   "plan": "ZA04 (MFTE) Income Restricted",
+   "beds": 1,
+   "sqft": 618,
+   "price": 1867,
+   "available_on": "2026-12-22"
+  },
+  "307": {
+   "plan": "ZS04 (MFTE) Income Restricted",
+   "beds": 0,
+   "sqft": 513,
+   "price": 1488,
+   "available_on": "2026-12-22"
+  },
+  "321": {
+   "plan": "C01",
+   "beds": 3,
+   "sqft": 1229,
+   "price": 4422,
+   "available_on": "2026-12-22"
+  },
+  "326": {
+   "plan": "A03",
+   "beds": 1,
+   "sqft": 626,
+   "price": 1887,
+   "available_on": "2027-02-08"
+  },
+  "338": {
+   "plan": "A08",
+   "beds": 1,
+   "sqft": 672,
+   "price": 2283,
+   "available_on": "2027-01-08"
+  },
+  "339": {
+   "plan": "ZS03 (MFTE) Income Restricted",
+   "beds": 0,
+   "sqft": 513,
+   "price": 1488,
+   "available_on": "2026-12-22"
+  },
+  "354": {
+   "plan": "S02",
+   "beds": 0,
+   "sqft": 499,
+   "price": 1670,
+   "available_on": "2026-12-22"
+  },
+  "361": {
+   "plan": "ZA08 (MFTE) Income Restricted",
+   "beds": 1,
+   "sqft": 672,
+   "price": 1867,
+   "available_on": "2026-12-22"
+  },
+  "378": {
+   "plan": "ZA05 (MFTE) Income Restricted",
+   "beds": 1,
+   "sqft": 612,
+   "price": 1867,
+   "available_on": "2026-12-22"
+  },
+  "386": {
+   "plan": "A14",
+   "beds": 1,
+   "sqft": 759,
+   "price": 2255,
+   "available_on": "2027-01-17"
+  },
+  "407": {
+   "plan": "S04",
+   "beds": 0,
+   "sqft": 513,
+   "price": 1671,
+   "available_on": "2027-03-07"
+  },
+  "409": {
+   "plan": "S03",
+   "beds": 0,
+   "sqft": 511,
+   "price": 1690,
+   "available_on": "2026-12-22"
+  },
+  "411": {
+   "plan": "S03",
+   "beds": 0,
+   "sqft": 511,
+   "price": 1760,
+   "available_on": "2027-01-10"
+  },
+  "412": {
+   "plan": "B04",
+   "beds": 2,
+   "sqft": 979,
+   "price": 2894,
+   "available_on": "2027-01-08"
+  },
+  "425": {
+   "plan": "ZA03 (MFTE) Income Restricted",
+   "beds": 1,
+   "sqft": 629,
+   "price": 1867,
+   "available_on": "2026-12-22"
+  },
+  "440": {
+   "plan": "A08",
+   "beds": 1,
+   "sqft": 764,
+   "price": 2325,
+   "available_on": "2026-12-24"
+  },
+  "442": {
+   "plan": "A08",
+   "beds": 1,
+   "sqft": 670,
+   "price": 2390,
+   "available_on": "2027-01-14"
+  },
+  "449": {
+   "plan": "A17D",
+   "beds": 1,
+   "sqft": 830,
+   "price": 2851,
+   "available_on": "2026-12-22"
+  },
+  "500": {
+   "plan": "ZB10  (MFTE) - Income Restricted",
+   "beds": 2,
+   "sqft": 1072,
+   "price": 2732,
+   "available_on": "2026-12-22"
+  },
+  "509": {
+   "plan": "ZS03 (MFTE) Income Restricted",
+   "beds": 0,
+   "sqft": 511,
+   "price": 1488,
+   "available_on": "2026-12-22"
+  },
+  "511": {
+   "plan": "S03",
+   "beds": 0,
+   "sqft": 511,
+   "price": 1797,
+   "available_on": "2027-01-14"
+  },
+  "518": {
+   "plan": "A21D",
+   "beds": 1,
+   "sqft": 863,
+   "price": 2879,
+   "available_on": "2027-01-20"
+  },
+  "519": {
+   "plan": "A11",
+   "beds": 1,
+   "sqft": 739,
+   "price": 2240,
+   "available_on": "2027-01-13"
+  },
+  "525": {
+   "plan": "ZA03 (MFTE) Income Restricted",
+   "beds": 1,
+   "sqft": 629,
+   "price": 1867,
+   "available_on": "2026-12-22"
+  },
+  "527": {
+   "plan": "S02",
+   "beds": 0,
+   "sqft": 500,
+   "price": 1781,
+   "available_on": "2027-01-08"
+  },
+  "543": {
+   "plan": "S03",
+   "beds": 0,
+   "sqft": 511,
+   "price": 1766,
+   "available_on": "2026-12-31"
+  },
+  "555": {
+   "plan": "S02",
+   "beds": 0,
+   "sqft": 500,
+   "price": 1786,
+   "available_on": "2026-12-22"
+  },
+  "568": {
+   "plan": "S01",
+   "beds": 0,
+   "sqft": 483,
+   "price": 1665,
+   "available_on": "2026-12-22"
+  },
+  "684": {
+   "plan": "A10",
+   "beds": 1,
+   "sqft": 694,
+   "price": 2142,
+   "available_on": "2026-12-24"
+  },
+  "880": {
+   "plan": "S07",
+   "beds": 0,
+   "sqft": 536,
+   "price": 1972,
+   "available_on": "2027-01-14"
+  }
+ }
+}
