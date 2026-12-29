@@ -194,7 +194,7 @@
    "beds": 2,
    "sqft": 979,
    "price": 2969,
-   "available_on": "2027-01-08"
+   "available_on": "2027-01-03"
   },
   "425": {
    "plan": "ZA03 (MFTE) Income Restricted",
@@ -292,13 +292,6 @@
    "beds": 0,
    "sqft": 500,
    "price": 1786,
-   "available_on": "2026-12-29"
-  },
-  "568": {
-   "plan": "S01",
-   "beds": 0,
-   "sqft": 483,
-   "price": 1665,
    "available_on": "2026-12-29"
   },
   "582": {
