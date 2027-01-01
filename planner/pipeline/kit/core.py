@@ -246,7 +246,11 @@ def box(name, u0, u1, v0, v1, z0, z1, material):
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.scale(bm, vec=(abs(u1 - u0), abs(v1 - v0), abs(z1 - z0)), verts=bm.verts)
     bmesh.ops.translate(bm, vec=((u0 + u1) / 2, (v0 + v1) / 2, (z0 + z1) / 2), verts=bm.verts)
-    return emit(name, bm, material)
+    ob = emit(name, bm, material)
+    if all(abs(c) < 1e-6 or abs(abs(c) - 1) < 1e-6 for r in _stack[-1].to_3x3() for c in r):   # square to the plan: see Shell.weld
+        lo, hi = plan(u0, v0, z0), plan(u1, v1, z1)
+        ob["box"] = [c for i in range(3) for c in sorted((lo[i], hi[i]))]
+    return ob
 
 
 def cyl(name, c, a0, a1, r, material, axis="z", seg=24, r1=None, smooth=True):

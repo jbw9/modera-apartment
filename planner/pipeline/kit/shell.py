@@ -1,6 +1,10 @@
 """Walls, floors, ceilings and baseboards. Declare walls and rooms, add doors, windows and every other part, then
 call build() last: it cuts the openings and runs baseboards along every wall face that borders a room, stopping at
 doorways and at anything standing against the wall."""
+import bmesh
+import bpy
+import numpy as np
+
 from . import core
 from .core import box, mat, tag
 
@@ -62,7 +66,7 @@ class Shell:
         return letters[1] if self.has_room(*hi) and not self.has_room(*lo) else letters[0] if self.has_room(*lo) else letters[1]
 
     def hole(self, cutter, x0, x1, y0, y1, z0, z1):
-        """cutter() must return a new object to subtract from every wall it touches."""
+        """cutter() returns the shape of the opening; only boxes are made here."""
         self.holes.append((cutter, min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), z0, z1))
 
     def box_hole(self, name, along, a, b, c0, c1, z0, z1, doorway=False):
@@ -75,30 +79,127 @@ class Shell:
     def build(self):
         X0, X1 = min(w["x0"] for w in self.walls), max(w["x1"] for w in self.walls)
         Y0, Y1 = min(w["y0"] for w in self.walls), max(w["y1"] for w in self.walls)
-        with tag(group="A", coll="shell", room=""):
-            for w in self.walls:
-                with tag(source=w["source"] or core._tags[-1]["source"]):
-                    ob = box(w["name"], w["x0"], w["x1"], w["y0"], w["y1"], w["z0"], w["z1"], w["m"])
-                    cutters = [h[0]() for h in self.holes if h[1] < w["x1"] and h[2] > w["x0"] and h[3] < w["y1"] and h[4] > w["y0"]
-                               and h[5] < w["z1"] and h[6] > w["z0"]]
-                    core.cut(ob, cutters)
-            box("floor", X0, X1, Y0, Y1, -0.5, 0, self.m_floor)
-            box("slab", X0, X1, Y0, Y1, -8, -0.5, mat("concrete"))
-            for r in self.rooms:
-                with tag(room=r["name"], source=r["source"] or core._tags[-1]["source"]):
-                    if r["floor"]:
-                        box("floor_" + r["name"], r["x0"], r["x1"], r["y0"], r["y1"], 0, 0.06, r["floor"])
-                    with tag(coll="ceiling"):
-                        if r["ceiling"] < self.h - 0.01:
-                            box("ceiling_" + r["name"], r["x0"], r["x1"], r["y0"], r["y1"], r["ceiling"], self.h, r["m_ceil"])
-            with tag(coll="ceiling"):
-                box("ceiling", X0, X1, Y0, Y1, self.h, self.h + 6, self.m_ceil)
         with tag(group="B", coll="trim", room=""):
             for w in self.walls:
                 if w["z0"] > 0.5 or w["z1"] < 2 * BB_H:
                     continue
                 for along, c, s in (("x", w["y0"], -1), ("x", w["y1"], 1), ("y", w["x0"], -1), ("y", w["x1"], 1)):
                     self._baseboard(w, along, c, s)
+        solid = [((X0, X1, Y0, Y1, -0.5, 0), self.m_floor), ((X0, X1, Y0, Y1, self.h, self.h + 6), self.m_ceil)]
+        for r in self.rooms:
+            if r["floor"]:
+                solid.append(((r["x0"], r["x1"], r["y0"], r["y1"], 0, 0.06), r["floor"]))
+            if r["ceiling"] < self.h - 0.01:
+                solid.append(((r["x0"], r["x1"], r["y0"], r["y1"], r["ceiling"], self.h), r["m_ceil"]))
+        self.weld([((w["x0"], w["x1"], w["y0"], w["y1"], w["z0"], w["z1"]), w["m"]) for w in self.walls], solid, (X0, X1, Y0, Y1))
+
+    def weld(self, walls, solid, outline):
+        """Makes walls, floor, ceiling and trim one skin, keeping only what can be seen from the rooms. As separate boxes
+        pushed together, each one's buried ends and the floor under it are unlit, and show as dashed lines at every joint."""
+        trim = [o for o in bpy.data.objects if o.get("group") == "B" and o.get("box") and o.get("move", -1) < 0 and len(o.data.materials) == 1]
+        solid = solid + [(tuple(o["box"]), o.data.materials[0]) for o in trim]
+        X0, X1, Y0, Y1 = outline
+        holes = [h[1:] for h in self.holes]
+        mats = []
+        cuts = [np.unique(np.round([v for b in [b for b, _ in walls + solid] + holes + [(X0 - 9, X1 + 9, Y0 - 9, Y1 + 9, -9, self.h + 9)] for v in b[2 * i:2 * i + 2]], 3)) for i in range(3)]
+        span = lambda b: tuple(slice(*np.searchsorted(cuts[i], np.round(b[2 * i:2 * i + 2], 3))) for i in range(3))
+        cell = np.zeros([len(c) - 1 for c in cuts], np.int16)
+        def fill(items):
+            for b, m in items:
+                if m not in mats:
+                    mats.append(m)
+                cell[span(b)] = mats.index(m) + 1
+        fill(walls)
+        for h in holes:
+            cell[span(h)] = 0
+        fill(solid)
+        # the rooms: every empty cell that can be reached from one, with the windows taken as shut at the outside face
+        shut = cell != 0
+        for i, c in enumerate(cuts[:2]):
+            mid = (c[:-1] + c[1:]) / 2
+            lo, hi = outline[2 * i:2 * i + 2]
+            shut[(slice(None),) * i + ((mid < lo) | (mid > hi),)] = True
+        r = self.rooms[0]
+        at = tuple(np.searchsorted(cuts[i], p) - 1 for i, p in enumerate(((r["x0"] + r["x1"]) / 2, (r["y0"] + r["y1"]) / 2, self.h / 2)))
+        room, edge = np.zeros(cell.shape, bool), [at]
+        room[at] = True
+        while edge:
+            at = edge.pop()
+            for i in range(3):
+                for s in (-1, 1):
+                    n = (*at[:i], at[i] + s, *at[i + 1:])
+                    if 0 <= n[i] < cell.shape[i] and not room[n] and not shut[n]:
+                        room[n] = True
+                        edge.append(n)
+        bm, verts = bmesh.new(), {}
+        def vert(k):
+            if k not in verts:
+                verts[k] = bm.verts.new([cuts[i][k[i]] for i in range(3)])
+            return verts[k]
+        for i in range(3):
+            j, k = (i + 1) % 3, (i + 2) % 3
+            for s in (1, -1):   # a solid cell with a room cell on its s side
+                here, there = ([slice(None)] * 3 for _ in range(2))
+                here[i], there[i] = (slice(None, -1), slice(1, None))[::s]
+                for c in np.argwhere((cell[tuple(here)] > 0) & room[tuple(there)]):
+                    c = [int(v) for v in c]
+                    c[i] += 0 if s > 0 else 1
+                    face = []
+                    for dj, dk in ((0, 0), (1, 0), (1, 1), (0, 1))[::s]:
+                        q = list(c)
+                        q[i] += s > 0
+                        q[j] += dj
+                        q[k] += dk
+                        face.append(vert(tuple(q)))
+                    bm.faces.new(face).material_index = int(cell[tuple(c)]) - 1
+        bm.normal_update()
+        bmesh.ops.dissolve_limit(bm, angle_limit=0.01, use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges, delimit={"MATERIAL"})
+        above = bm.copy()
+        ceil = [i for i, m in enumerate(mats) if m.name.startswith("ceiling")]
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in ceil], context="FACES")
+        bmesh.ops.delete(above, geom=[f for f in above.faces if f.material_index not in ceil], context="FACES")
+        for o in trim:
+            bpy.data.objects.remove(o)
+        for o in bpy.data.objects:   # what little trim is not square, such as a door's bolt, goes with the fittings
+            if o.get("group") == "B":
+                o["group"] = "C"
+        with tag(group="A", coll="shell", room=""):
+            core.emit("shell", bm, mats)
+            with tag(coll="ceiling"):
+                core.emit("ceiling", above, mats)
+        self._bare([b for b, _ in walls])
+
+    def _bare(self, walls):
+        """Takes off the sides of cabinets, tub and furniture that lie wholly against a wall or another box: never seen or
+        lit, their edges would still show at the joint."""
+        boxes = [o for o in bpy.data.objects if o.get("box") and o.get("group") in ("C", "D") and o.get("move", -1) < 0 and len(o.data.polygons) == 6]
+        solid = np.array(walls + [tuple(o["box"]) for o in boxes])
+        inset = np.linspace(0.02, 0.98, 9)
+        for o in boxes:
+            b, gone = o["box"], []
+            for i in range(3):
+                j, k = (i + 1) % 3, (i + 2) % 3
+                for s in (0, 1):
+                    p = np.empty((81, 3))
+                    p[:, i] = b[2 * i + s] + (0.02 if s else -0.02)
+                    p[:, j] = np.repeat(b[2 * j] + inset * (b[2 * j + 1] - b[2 * j]), 9)
+                    p[:, k] = np.tile(b[2 * k] + inset * (b[2 * k + 1] - b[2 * k]), 9)
+                    hid = ((p[:, None] >= solid[None, :, ::2]) & (p[:, None] <= solid[None, :, 1::2])).all(axis=2).any(axis=1)
+                    if hid.all():
+                        gone.append((i, s))
+            if gone:
+                bm = bmesh.new()
+                bm.from_mesh(o.data)
+                mid = core.TO_BLENDER.to_3x3()
+                faces = []
+                for f in bm.faces:
+                    n = mid.inverted() @ f.normal   # back to plan axes
+                    i = max(range(3), key=lambda a: abs(n[a]))
+                    if (i, int(n[i] > 0)) in gone:
+                        faces.append(f)
+                bmesh.ops.delete(bm, geom=faces, context="FACES")
+                bm.to_mesh(o.data)
+                bm.free()
 
     def _baseboard(self, w, along, c, s):
         """Baseboard on the face of wall w at coordinate c (across the wall), the room being on side s."""

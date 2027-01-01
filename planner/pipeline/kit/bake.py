@@ -151,6 +151,10 @@ def bake(out, shell, meta=None, samples=96, res=RES, pass_samples=None):
     c = sc.cycles
     c.samples, c.use_adaptive_sampling, c.max_bounces, c.diffuse_bounces = samples, False, 8, 6
     c.caustics_reflective = c.caustics_refractive = False
+    for m in bpy.data.materials:   # bare metal has no diffuse light to bake, and would come out black
+        b = m.node_tree.nodes.get("Principled BSDF") if m.use_nodes else None
+        if b:
+            b.inputs["Metallic"].default_value = 0.0
     st = sc.render.image_settings
     st.file_format, st.color_depth, st.exr_codec, st.color_mode = "OPEN_EXR", "32", "ZIP", "RGB"
     sc.view_settings.view_transform = "Standard"
@@ -187,7 +191,7 @@ def bake(out, shell, meta=None, samples=96, res=RES, pass_samples=None):
                 m.node_tree.nodes.active = n
             _only([ob])
             ob.data.uv_layers.active = ob.data.uv_layers["LM"]
-            bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, margin=max(2, size // 680), use_clear=True)
+            bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, margin=max(2, size // 680), margin_type="EXTEND", use_clear=True)
             px = np.empty(size * size * 4, np.float32)
             img.pixels.foreach_get(px)
             lum = px.reshape(-1, 4)[:, :3].mean(axis=1)

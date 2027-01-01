@@ -19,14 +19,16 @@ def _frame(along, a, b, c0, c1, side):
 def _leaf(name, width, thick, height, panels, handle, hw, m, handle_u=None, both=True, deadbolt=False, hinges=True):
     """Door leaf in its own frame: u 0..width from the hinge edge, v across its thickness, centred."""
     t, z0 = thick, 0.5
-    box(name, 0, width, -t / 2 + 0.25, t / 2 - 0.25, z0, z0 + height, m)
+    if panels == 0:
+        box(name, 0, width, -t / 2, t / 2, z0, z0 + height, m)
+    else:
+        box(name, 0, width, -t / 2 + 0.25, t / 2 - 0.25, z0, z0 + height, m)
     st = 4.5 if width > 20 else 3.0
     rails = {0: [], 1: [(0, 6), (height - 4.5, height)], 2: [(0, 8), (34, 42), (height - 4.5, height)]}[panels]
     for s in (-1, 1):
         va, vb = sorted((s * (t / 2 - 0.25), s * t / 2))
         if panels == 0:
-            box(name + "_face", 0, width, va, vb, z0, z0 + height, m)
-            continue
+            break
         box(name + "_stile", 0, st, va, vb, z0, z0 + height, m)
         box(name + "_stile", width - st, width, va, vb, z0, z0 + height, m)
         for r0, r1 in rails:
@@ -74,10 +76,10 @@ def door(shell, name, x, y, width, kind="hinged", swing="S", hinge="left", angle
     mid = (a + b) / 2
     inside = [shell.has_room(*((mid, c) if along == "x" else (c, mid))) for c in (c0 - 2, c1 + 2)]
     if kind != "opening" and inside.count(True) == 1:
-        # a door out of the unit: without a dark panel behind it, daylight bakes in around the leaf's edges
+        # a door out of the unit: closed off behind, or daylight bakes in around the leaf's edges
         f0, f1 = (c1, c1 + 0.5) if inside[0] else (c0 - 0.5, c0)
-        with tag(group="A", coll="doors", room=room):
-            box(name + "_beyond", *((a - 1, b + 1, f0, f1) if along == "x" else (f0, f1, a - 1, b + 1)), 0, h + 1, mat("black_metal"))
+        with tag(group="B", coll="doors", room=room):
+            box(name + "_beyond", *((a - 1, b + 1, f0, f1) if along == "x" else (f0, f1, a - 1, b + 1)), -0.5, h + 1, mt)
     with tag(group="B", coll="doors", room=room, **({"source": source} if source else {})), at(*_frame(along, a, b, c0, c1, swing)):
         box(name + "_jamb", 0, J, -t, 0, 0, h - J, mt)
         box(name + "_jamb", L - J, L, -t, 0, 0, h - J, mt)
@@ -88,12 +90,16 @@ def door(shell, name, x, y, width, kind="hinged", swing="S", hinge="left", angle
                 box(name + "_casing", L, L + CW, v0, v1, 0, h, mt)
                 box(name + "_casing", -CW, L + CW, v0, v1, h, h + CW, mt)
         if threshold:
-            box(name + "_threshold", J, L - J, -t, 0, 0, 0.4, mat("nickel"))
-        clear = L - 2 * J - 0.2
+            box(name + "_threshold", J, L - J, -t, 0, 0, 0.5, mat("nickel"))
+        fixed = kind == "hinged" and not angle and inside.count(True) == 1
+        gap = 0.0 if fixed else 0.1
+        clear = L - 2 * J - 2 * gap
+        if fixed:   # a leaf that stays shut fills its frame
+            box(name + "_stop", J, L - J, -t, -0.2, 0.5 + height, h - J, mt)
         # a leaf turns on its hinge edge: the left one clockwise as `at` counts, the right one the other way
         swings = lambda s: core.moving(turn=s * (angle or 90.0), start=1.0 if angle else 0.0) if inside.count(True) != 1 else at(0, 0, s * angle)
         if kind == "hinged":
-            hu, d, sg = (J + 0.1, 0, -1) if hinge == "left" else (L - J - 0.1, 180, 1)
+            hu, d, sg = (J + gap, 0, -1) if hinge == "left" else (L - J - gap, 180, 1)
             with at(hu, -thick / 2, d), swings(sg):
                 _leaf(name + "_leaf", clear, thick, height, panels, handle, hw, m, deadbolt=deadbolt)
                 if peephole:

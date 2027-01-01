@@ -51,7 +51,7 @@ export const ROOMS: { room: string; items: Item[] }[] = [
       { name: 'DVALA fitted sheet', what: 'Grey-green, queen', size: '60 × 80 in', ...ikea('dvala-fitted-sheet-gray-green-60549652'), usd: 10.99, at: BED, see: AT_BED },
       { name: 'MAJGULL curtains', what: 'Beige-yellow, room darkening, one pair', size: '57 × 98 in each', ...ikea('majgull-room-darkening-curtains-1-pair-beige-yellow-with-heading-tape-40586023'), usd: 49.99, at: [211, 1, 66], see: [190, 128] },
       { name: 'RÄCKA curtain rod', what: 'Black, for the bedroom', size: '47¼ to 82⅝ in', ...ikea('raecka-curtain-rod-combination-black-s99929241'), usd: 15, at: [211, 1, 98], see: [190, 128] },
-      { name: 'FLAKNAN mirror', what: 'Full length, white', size: '11¾ × 59 in', ...ikea('flaknan-floor-mirror-white-40341568'), usd: 24.99, at: [257, 156, 36], see: [222, 118] },
+      { name: 'FLAKNAN mirror', what: 'Full length, white', size: '11¾ × 59 in', ...ikea('flaknan-floor-mirror-white-40341568'), usd: 24.99, at: [257, 156, 54], see: [262, 128] },
     ],
   },
   {

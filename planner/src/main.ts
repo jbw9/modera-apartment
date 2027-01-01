@@ -15,7 +15,6 @@ const BASE = 'model/';
 // a phone has neither the memory for the large lightmaps nor the pixels to show them
 const SMALL = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: DEBUG });
-renderer.setPixelRatio(Math.min(devicePixelRatio, SMALL ? 1.75 : 2));
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.localClippingEnabled = false;
@@ -91,6 +90,19 @@ function tex(file: string, repeatU: number, repeatV: number, srgb = true, turned
 }
 const m = (inches: number) => 1 / (inches * IN);
 
+/** The light's 8 bit steps would show as faint bands on a plain wall: each pixel averages a few points around its own, leaving out
+ *  any that differ by more than two steps, which are real shadows. */
+const SMOOTH_LIGHT = `vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );
+  {
+    vec3 own = lightMapTexel.rgb;
+    float turn = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
+    for ( int i = 0; i < 6; i ++ ) {
+      float a = 6.2832 * ( turn + float( i ) * 0.382 );
+      vec3 near = texture2D( lightMap, vLightMapUv + vec2( cos( a ), sin( a ) ) * 0.0045 * ( float( i ) + turn ) / 6.0 ).rgb;
+      lightMapTexel.rgb += all( lessThan( abs( near - own ), own * 0.05 ) ) ? near : own;
+    }
+    lightMapTexel.rgb /= 7.0;
+  }`;
 /** Lightmapped surfaces already contain baked diffuse light, so they must not also receive diffuse IBL. */
 function bakedOnly(mat: THREE.MeshStandardMaterial) {
   const prev = mat.onBeforeCompile;
@@ -98,7 +110,7 @@ function bakedOnly(mat: THREE.MeshStandardMaterial) {
     prev.call(mat, sh, r);
     sh.fragmentShader = sh.fragmentShader.replace(
       '#include <lights_fragment_maps>',
-      THREE.ShaderChunk.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', ''),
+      THREE.ShaderChunk.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', '').replace('vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );', SMOOTH_LIGHT),
     );
   };
   return mat;
@@ -120,6 +132,24 @@ function liveLit(mat: THREE.MeshStandardMaterial) {
 }
 
 const std = (p: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(p);
+/** Brushed steel: the sheet is never quite flat, and the brushing draws every reflection out into an upright band. */
+function brushed(mat: THREE.MeshStandardMaterial) {
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace(
+      '#include <envmap_physical_pars_fragment>',
+      THREE.ShaderChunk.envmap_physical_pars_fragment.replace(
+        'vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );',
+        `vec3 side = normalize( cross( vec3( 0.0, 1.0, 0.0 ), inverseTransformDirection( normal, viewMatrix ) ) + 1e-4 );
+        float along = dot( side, ( inverse( viewMatrix ) * vec4( - vViewPosition, 1.0 ) ).xyz );
+        reflectVec += side * ( 0.45 * sin( along * 9.0 ) + 0.2 * sin( along * 23.0 + 1.0 ) );
+        vec4 envMapColor = vec4( 0.0 );
+        for ( int i = -4; i <= 4; i ++ ) envMapColor += textureCubeUV( envMap, envMapRotation * normalize( reflectVec + vec3( 0.0, float( i ) * 0.2, 0.0 ) ), roughness ) / 9.0;`,
+      ),
+    );
+  };
+  mat.customProgramCacheKey = () => 'brushed';
+  return mat;
+}
 
 // Planar reflection for the floor: the vinyl plank picks up the window glare at grazing angles, like the real one.
 const floorRefl = new Reflector(new THREE.PlaneGeometry(60, 60), { textureWidth: SMALL ? 512 : 1024, textureHeight: SMALL ? 512 : 1024, clipBias: 0.003 });
@@ -172,7 +202,7 @@ const KIT: Record<string, Kit> = {
   ceiling_tile: (c) => std({ color: c, map: tex('ceiling_tile.jpg', m(24), m(48)), roughness: 0.95 }),
   cabinet_paint: flat(0.5), cabinet_wood: (c) => std({ color: c, map: tex('cab_wood.jpg', m(24), m(24)), roughness: 0.55 }),
   counter: flat(0.22),
-  stainless: (c) => std({ color: c.multiplyScalar(1.35), metalness: 0.7, roughness: 0.34, envMapIntensity: 1.6, roughnessMap: tex('brushed.jpg', m(8), m(8), false) }),
+  stainless: (c) => brushed(std({ color: c.setRGB(0.62, 0.63, 0.64), metalness: 0.9, roughness: 0.15, envMapIntensity: 1.6 })),
   black_metal: flat(0.45, 0.3), chrome: flat(0.07, 1), nickel: flat(0.32, 1), brass: flat(0.3, 1),
   black_glass: flat(0.05), appliance_white: flat(0.3), appliance_black: flat(0.4), porcelain: flat(0.07), mirror: flat(0.02, 1),
   plastic: flat(0.35), vinyl: flat(0.4), blind: flat(0.5), fabric: flat(0.95), leather: flat(0.5), wood: flat(0.55), plant: flat(0.6),
@@ -399,8 +429,9 @@ function buildMirrors() {
   const list = plan.mirrors ?? [];
   for (const [u0, u1, v0, v1, z0, z1] of [...list].sort((a, b) => (b[5] - b[4]) * (b[1] - b[0] + b[3] - b[2]) - (a[5] - a[4]) * (a[1] - a[0] + a[3] - a[2])).slice(0, 2)) {
     const alongV = v1 - v0 > u1 - u0, cu = (u0 + u1) / 2, cv = (v0 + v1) / 2;
-    // it faces whichever side has a room in front of it
-    const sign = roomAt(cu + (alongV ? 8 : 0), cv + (alongV ? 0 : 8)) ? 1 : -1;
+    // it faces the side whose room is nearer: on a partition, the far side is another room
+    const ahead = (d: number) => roomAt(cu + (alongV ? d : 0), cv + (alongV ? 0 : d));
+    const near = [1, 2, 4, 8].find((d) => ahead(d) || ahead(-d)) ?? 8, sign = ahead(near) ? 1 : -1;
     const mr = new Reflector(new THREE.PlaneGeometry((alongV ? v1 - v0 : u1 - u0) * IN, (z1 - z0) * IN), { textureWidth: SMALL ? 512 : 1024, textureHeight: SMALL ? 512 : 1024, color: 0xb8bcbc, clipBias: 0.003 });
     mr.rotation.y = alongV ? (sign * Math.PI) / 2 : sign > 0 ? 0 : Math.PI;
     mr.position.set((alongV ? (sign > 0 ? u1 : u0) + sign * 0.15 : cu) * IN, ((z0 + z1) / 2) * IN, (alongV ? cv : (sign > 0 ? v1 : v0) + sign * 0.15) * IN);
@@ -1031,7 +1062,10 @@ let lastRoom = '', shifted = -1;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) {
+  // a plain monitor is drawn finer than it shows, up to 5 million pixels, or the gaps between cabinet doors break up into dashes
+  const ratio = SMALL ? Math.min(devicePixelRatio, 1.75) : Math.min(Math.max(devicePixelRatio, Math.sqrt(5.2e6 / (w * h))), 2);
+  if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(h * ratio)) {
+    renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     for (const c of [walkCam, orbitCam]) { c.aspect = w / h; c.updateProjectionMatrix(); }
     shifted = -1;
@@ -1168,12 +1202,13 @@ if (!SMALL && innerWidth > 1100) openSheet('list'); else openSheet('');
 
 // where the room buttons lead: a good place to stand, and the way to look from it
 const PLACES: [string, number, number, number, number][] = [['Living', 118, 196, 0.5, -0.16], ['Kitchen', 104, 250, 2.42, -0.14], ['Bedroom', 168, 140, -0.55, -0.16], ['Bath', 178, 300, -1.8, -0.2]];
+const BEDROOM_TV = [240, 124, 1.05, -0.12] as const;   // from beside the nightstand, when the television is in there
 function setupPlaces() {
   const nav = $('#places');
   for (const [name, u, v, yaw, pitch] of PLACES) {
     const b = document.createElement('button');
     b.textContent = name;
-    b.onclick = () => { if (SMALL) openSheet(''); goTo(u, v, yaw, pitch); };
+    b.onclick = () => { if (SMALL) openSheet(''); goTo(...(name === 'Bedroom' && tv && tv.goal > 0.5 ? BEDROOM_TV : [u, v, yaw, pitch] as const)); };
     nav.appendChild(b);
   }
 }

@@ -17,8 +17,22 @@ import u242_pieces as p
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 OUT = ARGS[0]
 core.reset()
-# the unit's cabinets have flat fronts; the kit's are framed
-kitchen._front = lambda name, u0, u1, z0, z1, F, m, glass=False: box(name, u0, u1, F - 0.75, F, z0, z1, m)
+# the unit's cabinets have flat fronts; the kit's are framed. A lip behind each front's edges backs the gaps between them:
+# open to the dark inside, lines that thin would break up into dashes
+kitchen.G = 0.11
+
+
+def flat_front(name, u0, u1, z0, z1, F, m, glass=False):
+    g = 2 * kitchen.G
+    u0, u1, z0, z1 = u0 + g / 2, u1 - g / 2, z0 + g / 2, z1 - g / 2
+    box(name, u0, u1, F - 0.75, F, z0, z1, m)
+    box(name + "_lip", u1, u1 + g, F - 0.75, F - 0.10, z0, z1 + g, m)
+    box(name + "_lip", u0, u1, F - 0.75, F - 0.10, z1, z1 + g, m)
+    box(name + "_lip", u0 - g, u0, F - 0.75, F - 0.14, z0 - g, z1, m)
+    box(name + "_lip", u0, u1, F - 0.75, F - 0.14, z0 - g, z0, m)
+
+
+kitchen._front = flat_front
 
 H, SOFFIT, BED_SOFFIT = 108.0, 96.0, 94.0
 GREY, NI = (88, 87, 89), "nickel"
@@ -213,8 +227,9 @@ for n in (names[0].split(",") if names else []):
         view.shot(n, *VIEWS[n], OUT, exposure=1.2)
 opt = dict(a.split("=") for a in ARGS[1:] if "=" in a)
 if "bake" in ARGS:
-    res = {k: v // int(opt.get("shrink", 1)) for k, v in {"A": 4096, "B": 2048, "C": 2048, "D": 2048, "M": 1024}.items()}
+    res = {k: v // int(opt.get("shrink", 1)) for k, v in {"A": 4096, "C": 2048, "D": 2048, "M": 2048}.items()}
     meta = dict(title="Unit 242", subtitle="Plan A08, 1 bed, 1 bath, 670 sq ft", ceiling=H, detail=True, start=[133, 322, 0.14],
+                tune=dict(dayGain=7.419, lampGain=1.186),   # set by eye against the video
                 tv=dict(move=tv_move, at=[TV_LIVING, TV_BEDROOM], size=[p.TV_W, *p.STAND["tv"]], base=p.STAND["base"],
                         doors=dict(open=0, shut=2)))   # the bedroom's and the hall closet's, in the order they are made
     bake.bake(OUT, s, meta=meta, samples=int(opt.get("samples", 256)), res=res)
