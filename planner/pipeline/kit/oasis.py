@@ -1,5 +1,6 @@
 """Oasis Ambient lights (heyoasis.com): a small plug-in ball whose flat lens faces a wall and washes it with light.
 They are baked as passes of their own, apart from the unit's fixtures, so the viewer can show the unit lit by them alone.
+The ball and its cord are left out of every bake (group "N"): they are optional, and the room must look whole without them.
 
 Figures from the maker's product specs: 500 lumen, 7 W, 3.5 x 3.9 inches, tone 1000 K (pure red) to 4000 K, dimmable,
 6.5 ft cord. Nothing here is tuned by eye: the lens is a matte disc of that output, and the bake does the rest."""
@@ -23,7 +24,7 @@ def ambient(name, x, y, toward, z=0.0, kit="A", room=""):
     zc = HEIGHT - R                                   # the ball sits a little flattened on its base
     n = Vector((0, math.cos(t), math.sin(t)))         # the lens's normal, local: toward the wall and up
     d = math.sqrt(R * R - LENS_R * LENS_R)            # centre to lens plane
-    with tag(group="D", coll="oasis", room=room), at(x, y, toward, z):
+    with tag(group="N", coll="oasis", room=room), at(x, y, toward, z):
         bm = bmesh.new()
         bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=R)
         bmesh.ops.translate(bm, vec=(0, 0, zc), verts=bm.verts)

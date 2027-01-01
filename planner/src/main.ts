@@ -521,7 +521,7 @@ async function load() {
           if (!d.roots.includes(root)) d.roots.push(root);
           d.mats.push(mat);
         }
-      } else if (kind(name) === 'plant') liveLit(mat as THREE.MeshStandardMaterial);
+      } else if (kind(name) === 'plant' || kind(name) === 'fabric') liveLit(mat as THREE.MeshStandardMaterial);   // and seams too fine for the lightmap
       const k = kind(name);
       if (k === 'emit_warm') { mat.transparent = true; mesh.renderOrder = 6; }   // a bulb shines through its smoked glass
       if (k === 'emit_warm' || k === 'emit_cool' || k === 'emit_shade') {
@@ -535,12 +535,19 @@ async function load() {
       cache.set(key, mat);
     }
     mesh.material = mat;
-    if (kind(name) === 'emit_oasis' || name === 'plastic.f4f4f2') placed.push(mesh);   // the Ambients the unit was baked with
+    if (kind(name) === 'emit_oasis' || name === 'plastic.f4f4f2') placed.push(mesh);   // the Ambients on the list: their light is baked, they are not
     if (kind(name) === 'mirror') mesh.visible = false;
     if (/glass$/.test(kind(name)) && kind(name) !== 'black_glass') mesh.renderOrder = 5;
   });
   scene.add((model = gltf.scene));
   doors.forEach(poseDoor);
+  for (const [u, v, z, deg] of plan.oasis?.lamps ?? []) {
+    const c = new THREE.Vector3(u * IN, z * IN, v * IN).addScaledVector(facing((deg * Math.PI) / 180), -(LENS_AT + 0.12 * IN));
+    const s = new THREE.Mesh(shadeGeo, shadeMat);
+    s.position.set(c.x, c.y - BALL_Z, c.z);
+    scene.add(s);
+    placed.push(s);
+  }
 
   buildMirrors();
   setupTv();
@@ -664,6 +671,17 @@ const ownLens = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
 const ownBall = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.35 });
 const ballGeo = new THREE.SphereGeometry(BALL, 28, 18, 0, Math.PI * 2, Math.acos(LENS_AT / BALL)).rotateX(Math.PI / 4).translate(0, BALL_Z, 0);
 const lensGeo = new THREE.CircleGeometry(1.52 * IN, 28).translate(0, 0, LENS_AT).rotateX(-Math.PI / 4).translate(0, BALL_Z, 0);
+// the soft shadow where a lamp stands: drawn live, so it goes when the lamp does
+const shadeGeo = new THREE.CircleGeometry(BALL * 1.9, 32).rotateX(-Math.PI / 2).translate(0, 0.0012, 0);
+const shadeMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+{
+  const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), g = c.getContext('2d')!;
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  for (const [at, a] of [[0, 0.5], [0.4, 0.42], [0.62, 0.16], [1, 0]]) r.addColorStop(at, `rgba(0,0,0,${a})`);
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  shadeMat.map = new THREE.CanvasTexture(c);
+}
 const ring = new THREE.Mesh(new THREE.RingGeometry(BALL * 1.25, BALL * 1.5, 40).rotateX(-Math.PI / 2).translate(0, 0.004, 0), new THREE.MeshBasicMaterial({ color: 0xffb45c, depthTest: false, transparent: true }));
 ring.renderOrder = 20;
 // the pool a lamp throws on its wall while it is being dragged; the full light is traced when it is let go
@@ -685,7 +703,7 @@ function seat(a: Ambient) {
   if (a === chosen) ring.position.copy(a.obj.position);
 }
 function addAmbient(x: number, y: number, z: number, yaw: number, trace = true) {
-  const obj = new THREE.Group().add(new THREE.Mesh(ballGeo, ownBall), new THREE.Mesh(lensGeo, ownLens));
+  const obj = new THREE.Group().add(new THREE.Mesh(ballGeo, ownBall), new THREE.Mesh(lensGeo, ownLens), new THREE.Mesh(shadeGeo, shadeMat));
   const a: Ambient = { x, y, z, yaw, obj, lamp: lampOf({ x, y, z, yaw }) };
   scene.add(obj);
   ambients.push(a);
@@ -1175,7 +1193,9 @@ function stepTv(dt: number) {
   if (tv.t === tv.goal) { parkTv(); tracer?.reset(ambients.map((a) => a.lamp)); }
 }
 /** Does the way being walked pass close by this door? */
-const onWay = (d: Door) => glide.some((g) => Math.hypot(d.pivot.x / IN - g.u, d.pivot.z / IN - g.v) < 46);
+// only a door that stands in a doorway opens for the visitor; cabinet doors wait to be tapped
+const inDoorway = (d: Door) => plan.passable.some((k) => { const [u0, u1, v0, v1] = plan.openings[k], u = d.pivot.x / IN, v = d.pivot.z / IN; return u > u0 - 3 && u < u1 + 3 && v > v0 - 3 && v < v1 + 3; });
+const onWay = (d: Door) => inDoorway(d) && glide.some((g) => Math.hypot(d.pivot.x / IN - g.u, d.pivot.z / IN - g.v) < 46);
 
 // ------------------------------------------------------------------ UI wiring
 document.querySelectorAll<HTMLElement>('#modes button').forEach((b) => (b.onclick = () => setMode(b.dataset.mode === 'walk' ? 'walk' : 'dollhouse', b.dataset.mode === 'top')));

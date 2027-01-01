@@ -70,6 +70,20 @@ def inner(name, tris, size):
     return at
 
 
+def spread(name, size):
+    """For every texel, the nearest one with light on it. The space between charts is black, and in the half size maps
+    it would mix into the charts' edges and show as dark dashes along every seam."""
+    for p in ("day", "lamp"):
+        v = exr("lm_%s_%s.exr" % (name, p)).max(axis=2)
+        v = cv2.resize((v > 1e-5).astype(np.float32), (size, size), interpolation=cv2.INTER_AREA) > 0.99
+        seen = v if p == "day" else seen | v
+    _, near = cv2.distanceTransformWithLabels(1 - seen.astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    at = np.zeros(near.max() + 1, np.int64)
+    ys, xs = np.nonzero(seen)
+    at[near[ys, xs]] = ys * size + xs
+    return at[near]
+
+
 rims = {}
 for size in ("large", "small"):
     os.makedirs(os.path.join(out, size), exist_ok=True)
@@ -77,11 +91,10 @@ for f in sorted(os.listdir(src)):
     if not f.endswith(".exr"):
         continue
     px = exr(f)
-    if f[3] == "A":
-        n = px.shape[0]
-        if n not in rims:
-            rims[n] = inner("A", charts("A"), n)
-        px = px.reshape(-1, 3)[rims[n]]
+    g, n = f[3], px.shape[0]
+    if (g, n) not in rims:
+        rims[g, n] = inner("A", charts("A"), n) if g == "A" else spread(g, n)
+    px = px.reshape(-1, 3)[rims[g, n]]
     lit = px[px.max(axis=2) > 1e-5]
     full = float(np.percentile(lit, 99.98)) if len(lit) else 1.0
     name = f[3:-4]

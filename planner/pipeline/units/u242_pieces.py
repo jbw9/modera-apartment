@@ -88,8 +88,9 @@ def poang(name, x, y, facing, room):
         box(name + "_cross", -11.1, 11.1, 5.0, 6.8, 0.3, 1.1, wood)
         box(name + "_cross", -11.1, 11.1, 27.4, 28.3, 10.2, 12.4, wood)
         ribbon(name + "_cushion", [(31.0, 15.4), (29.0, 17.3), (21, 15.9), (13.5, 14.1), (9.9, 15.0), (7.6, 19), (5.5, 26), (2.4, 38.0)], -10.9, 10.9, 2.9, cloth, puff=1.2)
-        for i, (v, z) in enumerate(((23.5, 17.6), (19, 16.8), (14.5, 15.8), (9.6, 18.3), (8.4, 22.0), (7.2, 25.8), (6.1, 29.5))):   # the quilted seams
-            tube(name + "_seam_%d" % i, [(-10.0, v, z), (10.0, v, z)], 0.09, mat("fabric", (186, 181, 168)), seg=6)
+        with tag(group="N"):   # the quilted seams: thinner than a texel of the lightmap, which would break them into dots
+            for i, (v, z) in enumerate(((23.5, 17.6), (19, 16.8), (14.5, 15.8), (9.6, 18.3), (8.4, 22.0), (7.2, 25.8), (6.1, 29.5))):
+                tube(name + "_seam_%d" % i, [(-10.0, v, z), (10.0, v, z)], 0.09, mat("fabric", (186, 181, 168)), seg=6)
         core.footprint(name, -13.4, 13.4, 1, 31, 39.4)
 
 
@@ -289,6 +290,7 @@ def drape(name, x, y, facing, half, zr, rod, u0, u1, length, rgb, pleat, amp, ro
         ob = core.emit(name + "_panel", bm, mat("fabric", rgb), True)
         sol = ob.modifiers.new("thick", "SOLIDIFY")
         sol.thickness = 0.12 * core.IN
+        sol.use_rim = False   # an edge that thin is less than a texel of the lightmap, and would show as dots down the side
         if rod:
             m = mat(*rod)
             cyl(name + "_rod", (v, zr), -half, half, 0.38, m, axis="u", seg=14)
