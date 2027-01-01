@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#15161a" />
+    <title>Unit 242</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body data-sheet="" data-mode="walk">
+    <canvas id="view"></canvas>
+    <div id="labels"><div id="tag" hidden></div></div>
+
+    <header id="top">
+      <div class="brand"><b>Unit 242</b><span id="where">Entry</span></div>
+      <nav id="modes">
+        <button data-mode="walk" class="on">Walk</button>
+        <button data-mode="dollhouse">Dollhouse</button>
+        <button data-mode="top">Top</button>
+      </nav>
+      <a id="before" href="https://jbw9.github.io/apartment-planner/">Unit 487</a>
+    </header>
+
+    <nav id="places"></nav>
+
+    <div id="actions">
+      <button id="toggle-tv">TV to bedroom</button>
+      <button id="toggle-light">Light</button>
+      <button id="toggle-oasis" hidden>Oasis lights</button>
+      <button id="toggle-panel">Shopping list</button>
+    </div>
+
+    <aside id="panel" class="sheet">
+      <button class="shut" aria-label="Close"></button>
+      <div id="panel-body"></div>
+    </aside>
+
+    <section id="lighting" class="sheet">
+      <button class="shut" aria-label="Close"></button>
+      <div id="oasis">
+        <div class="o-head"><b>Oasis Ambients</b><span id="o-meta"></span></div>
+        <div id="o-kits"></div>
+        <div id="o-own" hidden>
+          <div class="o-row"><button id="o-add">Add one</button><button id="o-reset">Start again</button><button id="o-none">Remove all</button></div>
+          <p class="o-note">Drag a light to where you want it. It turns to the nearest wall. <span id="o-trace"></span></p>
+        </div>
+        <div id="o-tones"></div>
+        <label>Tone<input id="l-kelvin" type="range" min="1000" max="4000" step="50" value="2700" /><i id="o-kelvin"></i></label>
+        <label>Brightness<input id="l-level" type="range" min="0.05" max="1" step="0.01" value="1" /><i id="o-level"></i></label>
+        <div class="o-meter"><span>Light where you look</span><b id="o-lux"></b><em id="o-lux-word"></em></div>
+        <button id="o-compare" class="wide">Hold to see the ceiling lights instead</button>
+      </div>
+      <div id="presets">
+        <button data-v="1,1,1" class="on">Day</button>
+        <button data-v="1,0,1.25">Lights off</button>
+        <button data-v="0.12,1,1.5">Evening</button>
+        <button data-v="0,1,1.9">Night</button>
+      </div>
+      <label>Daylight<input id="l-day" type="range" min="0" max="2" step="0.01" value="1" /></label>
+      <label>Lamps<input id="l-lamp" type="range" min="0" max="2" step="0.01" value="1" /></label>
+      <label>Exposure<input id="l-exposure" type="range" min="0.3" max="4" step="0.01" value="1" /></label>
+    </section>
+
+    <div id="mapwrap"><canvas id="minimap"></canvas></div>
+    <div id="stick"><i></i></div>
+    <div id="help">
+      <span class="walk">Drag to look, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk, double-click the floor to go there, click a door or the TV</span>
+      <span class="doll">Drag to turn, scroll to zoom</span>
+    </div>
+    <div id="aim"></div>
+    <div id="loading"><div><span>Opening unit 242</span><div id="bar"><i></i></div></div></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
