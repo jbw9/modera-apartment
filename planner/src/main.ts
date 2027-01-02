@@ -50,7 +50,7 @@ function sceneLevel(i: number) {
   return s.aim && full ? Math.round(THREE.MathUtils.clamp(s.aim / full, s.level * 0.6, Math.min(1, s.level * 1.4)) * 100) / 100 : s.level;
 }
 const PACK = { n: 4, usd: 160 };   // heyoasis.com, 1 Jan 2027
-let withLights = true;   // the Ambients are optional: without them they are neither shown nor counted
+let withLights = false;   // the Ambients are optional: without them they are neither shown nor counted
 /** What is lit right now: Oasis mode is night with the unit's own fixtures off; comparing swaps them back in. */
 const lit = () => (oasis.on ? { day: 0, lamp: oasis.compare ? 1 : 0, oasis: oasis.compare ? 0 : oasis.level } : { day: light.day, lamp: light.lamp, oasis: 0 });
 /** Black-body colour in linear light (Tanner Helland's fit). */
@@ -1262,8 +1262,8 @@ function setLights(on: boolean) {
   applyLight();
 }
 function setupList() {
-  let saved = true;
-  try { saved = localStorage.getItem('unit242.lights') !== '0'; } catch { /* private window */ }
+  let saved = false;   // with them the list is over the budget
+  try { saved = localStorage.getItem('unit242.lights') === '1'; } catch { /* private window */ }
   withLights = saved;
   list = shoppingList($('#panel-body'), showItem, setLights, saved);
 }

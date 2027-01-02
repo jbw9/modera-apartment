@@ -166,16 +166,28 @@ R = "Living"
 p.rug("rug", 73, 102, 94, 120, (228, 220, 206), R)
 SOFA_Y = 104
 seat = p.saltsjobaden("sofa", 0, SOFA_Y, "E", R)
-p.poang("armchair", 101, 30, 335, R)
+p.poang("armchair", 94, 30, 335, R)
 p.vittsjo("coffee_table", 64, 119, R)
 p.kinnahult("floor_lamp", 11, 161, R)
 p.blanket("throw", 57.9, SOFA_Y - 26, seat + 0.4, "E", 20, 27, 8.5, (220, 203, 166), R)
-for i, x in enumerate((34, 66)):
+for i, x in enumerate((63, 88)):
     p.bergmund("stool_%d" % i, x, 215.5, "S", R)
 TV_LIVING, TV_BEDROOM = (129.5, 102, 270), (157.5, 76, 90)   # x, y, and the way the screen faces
 with p.relocating(*TV_LIVING, *TV_BEDROOM) as tv_move:
     p.rolling_tv("tv")
-p.fig("fig", 11.5, 13, 36, 5.4, 9.4, (236, 234, 228), R)
+DESK_Y = 196
+top = p.sandsberg("desk", 0, DESK_Y, "E", R)
+p.monitor_arm("monitor", 0.5, DESK_Y, "E", top, -12.6, (4.4, 10.0), R)
+p.macbook("macbook", 9.5, DESK_Y + 14.6, 96, top, R)
+p.keychron("keyboard", 17.5, DESK_Y - 4.4, "E", top, R)
+p.dragon_tree("dragon_tree", 6.0, DESK_Y - 18.6, top, 13.5, 2.6, 5.0, (240, 238, 232), R)
+p.flintan("desk_chair", 43, DESK_Y - 1, 262, R)
+RECORDS_Y = 46
+top = p.kallax("kallax", 140, RECORDS_Y, "W", R)
+p.premiere_t1("record_player", 140, RECORDS_Y, "W", top, R)
+p.wall_records("records", 140, RECORDS_Y, "W", 64, 2.2, R)
+p.fig("fig", 11.5, 13, 36, 5.3, 10.2, (236, 234, 228), R)
+p.strelitzia("strelitzia", 15, 43, 42, 5.0, 9.5, (184, 176, 164), R)
 p.zz("zz", 50, 229.5, 36, 17.5, 3.3, 5.4, (214, 206, 192), "Kitchen")
 WHITE_ROD, LINEN = ("trim_paint", (240, 240, 238)), (240, 237, 230)
 p.drape("sheer", 67.5, 0, "S", 55, 104, WHITE_ROD, -54, -38, 98, LINEN, 2.7, 1.0, R)
@@ -189,6 +201,7 @@ ns = p.kronoren("nightstand", 273.5, BED_Y + 41.5, "W", R)
 p.drape("curtain", 211, 0, "S", 36, 103, ("black_metal",), -35, -21, 98, (212, 201, 176), 3.3, 1.35, R)
 p.drape("curtain2", 211, 0, "S", 36, 103, None, 35, 21, 98, (212, 201, 176), 3.3, 1.35, R)
 p.snake("snake", 262, 12, 27, 5.2, 9.0, (150, 152, 150), R)
+p.peace_lily("peace_lily", 243, 14, 27, 3.3, 6.0, (240, 238, 232), R)
 f.wall_mirror("mirror", 257, 157, "N", width=11.75, height=59, z=30.6, frame="trim_paint", room=R)
 
 # ------------------------------------------------------------------ Oasis Ambients, one pack of four
@@ -218,6 +231,9 @@ VIEWS = {   # eye, target
     "09_sofa": ((122, 60, 56), (20, 118, 20)),
     "10_closet": ((206, 168, 63), (262, 226, 50)),
     "11_peninsula": ((120, 170, 63), (40, 240, 36)),
+    "12_desk": ((84, 168, 60), (8, 198, 36)),
+    "13_records": ((72, 78, 58), (140, 44, 44)),
+    "14_window": ((92, 92, 60), (12, 26, 28)),
 }
 names = [a for a in ARGS[1:] if "=" not in a and a != "bake"]
 for n in (names[0].split(",") if names else []):

@@ -214,6 +214,220 @@ def rolling_tv(name):
     box(name + "_screen", -TV_W / 2 + 0.3, TV_W / 2 - 0.3, v1, v1 + 0.03, zc - TV_H / 2 + 0.5, zc + TV_H / 2 - 0.3, mat("screen"))
 
 
+# ------------------------------------------------------------------ the desk and what stands on it
+def slab(name, w, h, t, u, v, z, lean, m, off=0.0, lift=0.0):
+    """Upright plate w x h, t thick, whose foot is at (u, v, z) and whose top leans back; off and lift move it along its own face."""
+    bm, a = bmesh.new(), math.radians(lean)
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.transform(bm, verts=bm.verts, matrix=Matrix.Translation((u, v, z)) @ Matrix.Rotation(a, 4, "X") @ Matrix.Translation((0, off + t / 2, lift + h / 2)) @ Matrix.Diagonal((w, t, h, 1)))
+    return core.emit(name, bm, m)
+
+
+def keys(name, rows, pitch, u, v, z, tilt, rgbs, cap=(0.66, 0.5), high=0.3):
+    """Keycaps, in rows from the back: [(width in keys, colour)]. u is the left end, v the back. Smaller than the lightmap can hold, so the viewer lights them."""
+    with tag(group="N"):
+        bm, R = bmesh.new(), Matrix.Translation((u, v, z)) @ Matrix.Rotation(math.radians(-tilt), 4, "X")
+        for j, row in enumerate(rows):
+            a = 0.0
+            for w, c in row:
+                mid, half = (a + w / 2) * pitch, w * pitch / 2 - (pitch - cap[0]) / 2
+                inset = (cap[0] - cap[1]) / 2
+                lo = [bm.verts.new(R @ Vector((mid + s * half, (j + 0.5) * pitch + q * cap[0] / 2, 0))) for s, q in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                hi = [bm.verts.new(R @ Vector((mid + s * (half - inset), (j + 0.5) * pitch + q * cap[1] / 2, high))) for s, q in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                for f in [hi] + [[lo[k], lo[(k + 1) % 4], hi[(k + 1) % 4], hi[k]] for k in range(4)]:
+                    bm.faces.new(f).material_index = c
+                a += w
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        core.emit(name, bm, [mat("fabric", c) for c in rgbs])
+
+
+def sandsberg(name, x, y, facing, room):
+    """SANDSBERG table as a desk, 43 1/4 x 26 3/8 x 29 1/2."""
+    W, D, H, me = 21.6, 26.4, 29.5, mat("black_metal", (30, 30, 30))
+    with _piece(x, y, facing, room, None), at(0, 0.5):
+        box(name + "_top", -W, W, 0, D, H - 0.8, H, mat("wood", (38, 36, 35)))
+        for v in (0.7, D - 1.7):
+            box(name + "_rail", -W + 1.6, W - 1.6, v, v + 1.0, H - 2.4, H - 0.8, me)
+        for u in (-W + 0.7, W - 1.7):
+            box(name + "_rail", u, u + 1.0, 1.7, D - 1.7, H - 2.4, H - 0.8, me)
+            for v in (1.2, D - 1.2):
+                cyl(name + "_leg", (u + 0.5, v), 0, H - 0.8, 0.65, me, seg=20)
+        core.footprint(name, -W, W, 0, D, H)
+    return H
+
+
+def monitor_arm(name, x, y, facing, z, pole, screen, room, width=24.1, high=14.1, up=43.0):
+    """A 27 inch monitor on a slim black tube arm clamped to the back of the desk. pole: u of the clamp; screen: u and v of the monitor's face."""
+    me, bk, (su, sv) = mat("black_metal", (26, 26, 27)), mat("appliance_black", (24, 24, 26)), screen
+    with _piece(x, y, facing, room, None):
+        _soft(name + "_clamp", pole - 1.7, pole + 1.7, 0.5, 4.3, z, z + 0.5, me, r=0.2)
+        box(name + "_clamp", pole - 1.2, pole + 1.2, 0.1, 0.5, z - 2.6, z + 0.5, me)
+        box(name + "_clamp", pole - 1.2, pole + 1.2, 0.5, 3.2, z - 2.9, z - 2.6, me)
+        cyl(name + "_pole", (pole, 2.4), z + 0.5, up + 4.6, 0.62, me, seg=24)
+        cyl(name + "_collar", (pole, 2.4), up - 1.0, up + 1.0, 0.95, me, seg=24)
+        elbow = ((pole + su) / 2 + 1.5, 2.9)
+        cyl(name + "_elbow", elbow, up - 1.0, up + 1.0, 0.95, me, seg=24)
+        tube(name + "_arm", [(pole, 2.4, up), (*elbow, up)], 0.55, me, seg=16)
+        tube(name + "_arm", [(*elbow, up), (su, sv - 2.6, up)], 0.55, me, seg=16)
+        box(name + "_plate", su - 2, su + 2, sv - 3.0, sv - 2.3, up - 2, up + 2, me)
+        _soft(name + "_back", su - 7.5, su + 7.5, sv - 2.3, sv - 0.8, up - 4.6, up + 4.6, bk, r=0.6)
+        _soft(name + "_case", su - width / 2, su + width / 2, sv - 0.9, sv, up - high / 2, up + high / 2, bk, r=0.2)
+        box(name + "_screen", su - width / 2 + 0.25, su + width / 2 - 0.25, sv, sv + 0.03, up - high / 2 + 0.55, up + high / 2 - 0.25, mat("screen"))
+
+
+def macbook(name, x, y, facing, z, room):
+    """A 14 inch MacBook Pro, open; (x, y) is the middle of its hinge."""
+    al, k = mat("nickel", (176, 177, 180)), (26, 26, 28)
+    with _piece(x, y, facing, room, None):
+        _soft(name + "_base", -6.15, 6.15, 0, 8.7, z, z + 0.55, al, r=0.2)
+        slab(name + "_lid", 12.3, 8.5, 0.2, 0, 0.35, z + 0.5, 20, al)
+        slab(name + "_screen", 12.0, 8.1, 0.03, 0, 0.35, z + 0.5, 20, mat("screen"), off=0.2, lift=0.25)
+        with tag(group="N"):
+            box(name + "_well", -5.5, 5.5, 1.2, 5.3, z + 0.55, z + 0.56, mat("fabric", (18, 18, 19)))
+            box(name + "_pad", -2.6, 2.6, 5.5, 8.5, z + 0.55, z + 0.56, mat("nickel", (160, 161, 164)))
+        row = [(1, 0)] * 14
+        keys(name + "_keys", [row, row[:13] + [(1.0, 0)], [(1.25, 0)] + row[:11] + [(1.75, 0)], [(1.75, 0)] + row[:10] + [(2.25, 0)], row[:3] + [(1.2, 0), (5.1, 0), (1.2, 0)] + [(1.17, 0)] * 3],
+             0.78, -5.46, 1.3, z + 0.56, 0, [k], cap=(0.68, 0.66), high=0.04)
+
+
+def keychron(name, x, y, facing, z, room):
+    """A Keychron mechanical keyboard, the 75 percent layout: grey caps and an orange Esc. (x, y) is the middle of its back edge."""
+    case, L, D, O, t = mat("plastic", (52, 54, 58)), 0, 1, 2, 5.0
+    with _piece(x, y, facing, room, None):
+        bm = bmesh.new()
+        sec = [(0, z + 0.25), (5.05, z + 0.1), (5.05, z + 0.55), (0, z + 1.0)]
+        ends = [[bm.verts.new((u, v, h)) for v, h in sec] for u in (-6.3, 6.3)]
+        for i in range(4):
+            bm.faces.new((ends[0][i], ends[0][(i + 1) % 4], ends[1][(i + 1) % 4], ends[1][i]))
+        bm.faces.new(ends[0])
+        bm.faces.new(ends[1][::-1])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        core.emit(name, bm, case)
+        for u in (-5, 5):
+            box(name + "_foot", u - 0.8, u + 0.8, 0.3, 0.8, z, z + 0.3, case)
+        l, d = (1, L), (1, D)
+        keys(name + "_keys", [[(1, O)] + [l] * 4 + [d] * 4 + [l] * 4 + [d] * 3, [l] * 13 + [(2, D), d], [(1.5, D)] + [l] * 12 + [(1.5, L), d], [(1.75, D)] + [l] * 11 + [(2.25, D), d],
+                              [(2.25, D)] + [l] * 10 + [(1.75, D), d, d], [(1.25, D)] * 3 + [(6.25, L)] + [d] * 6],
+             0.75, -6.0, 0.28, z + 0.98, t, [(214, 212, 206), (98, 100, 104), (226, 112, 58)])
+
+
+def flintan(name, x, y, facing, room):
+    """FLINTAN office chair with armrests: 28 across the foot, seat 18 1/8 x 19 1/4, 41 high. (x, y) is its middle."""
+    fr, cloth, net = mat("plastic", (206, 196, 184)), mat("fabric", (208, 194, 182)), mat("fabric", (190, 177, 166))
+    dark = mat("appliance_black", (40, 40, 42))
+    back = lambda z: -8.6 - 0.15 * (z - 20) + 1.3 * math.sin(math.pi * min(1, max(0, (z - 19) / 15)))   # how far back, with the lumbar curve
+    with _piece(x, y, facing, room, None):
+        for i in range(5):
+            a = math.pi / 2 + i * 2 * math.pi / 5
+            c, s = math.cos(a), math.sin(a)
+            tube(name + "_foot", [(1.2 * c, 1.2 * s, 4.6), (6 * c, 6 * s, 4.2), (12.2 * c, 12.2 * s, 3.3)], 0.72, fr, seg=10)
+            cyl(name + "_stem", (12.2 * c, 12.2 * s), 2.0, 3.6, 0.5, dark, seg=12)
+            for q in (-0.55, 0.55):
+                with at(12.2 * c - q * s, 12.2 * s + q * c, math.degrees(a) + 90):
+                    cyl(name + "_wheel", (0, 1.1), -0.35, 0.35, 1.1, dark, axis="v", seg=20)
+        cyl(name + "_hub", (0, 0), 3.6, 6.6, 1.5, fr, seg=24)
+        cyl(name + "_lift", (0, 0), 6.6, 14.6, 0.85, dark, seg=20)
+        box(name + "_plate", -3.6, 3.6, -5.5, 4.5, 14.4, 15.8, dark)
+        _soft(name + "_seat", -9.05, 9.05, -8.6, 10.6, 15.7, 18.9, cloth, r=1.4, puff=0.45)
+        n = 56   # the back: a rounded hoop, its net and the strips that hold the small of the back
+        hoop = []
+        for i in range(n + 1):
+            a = 2 * math.pi * i / n
+            c, s = math.cos(a), math.sin(a)
+            z = 30.4 + 12.0 * math.copysign(abs(s) ** 0.62, s)
+            hoop.append((9.1 * math.copysign(abs(c) ** 0.62, c) * (1 - 0.006 * max(0, 28 - z)), back(z), z))
+        tube(name + "_hoop", hoop, 0.62, fr, seg=10)
+        bm = bmesh.new()
+        rows = []
+        for j in range(21):
+            z = 30.4 + 11.8 * math.sin(math.pi * (j / 20 - 0.5))
+            k = max(0.0, 1 - abs((z - 30.4) / 12.0) ** (1 / 0.62)) ** 0.62 if abs(z - 30.4) < 12 else 0
+            hw = max(0.5, 9.0 * (max(0.0, 1 - min(1, abs(z - 30.4) / 12.0) ** (2 / 0.62))) ** 0.31)
+            rows.append([bm.verts.new((hw * (i / 6 - 1), back(z), z)) for i in range(13)])
+        for a, b in zip(rows, rows[1:]):
+            for i in range(12):
+                bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
+        ob = core.emit(name + "_net", bm, net, True)
+        sol = ob.modifiers.new("thick", "SOLIDIFY")
+        sol.thickness, sol.use_rim = 0.25 * core.IN, False
+        for z in (22.5, 24.0, 25.5):
+            tube(name + "_strip", [(-8.6, back(z) - 0.5, z), (0, back(z) - 1.0, z), (8.6, back(z) - 0.5, z)], 0.3, fr, seg=8)
+        tube(name + "_spine", curve([(0, -4, 15.0), (0, -8.2, 15.4), (0, -9.9, 18.0), (0, back(22) - 1.0, 22.5), (0, back(26) - 1.0, 26)]), 0.8, fr, seg=10)
+        for s in (-1, 1):
+            tube(name + "_arm", curve([(s * 6, -1, 15.3), (s * 10.2, -1, 15.6), (s * 11.0, -1, 18), (s * 11.0, -1, 26.6)]), 0.6, fr, seg=10)
+            _soft(name + "_pad", *sorted((s * 9.7, s * 12.2)), -5.5, 4.5, 26.5, 27.5, fr, r=0.45)
+        core.footprint(name, -11, 11, -11, 11, 42)
+
+
+# ------------------------------------------------------------------ records
+def kallax(name, x, y, facing, room):
+    """KALLAX 2 x 2, 30 1/8 x 15 3/8 x 30 1/8."""
+    m, W, D, H = mat("trim_paint", (242, 242, 240)), 15.05, 15.35, 30.1
+    with _piece(x, y, facing, room, None), at(0, 0.1):
+        box(name + "_top", -W, W, 0, D, H - 1.5, H, m)
+        box(name + "_bottom", -W, W, 0, D, 0, 1.5, m)
+        for s in (-1, 1):
+            box(name + "_side", *sorted((s * W, s * (W - 1.5))), 0, D, 1.5, H - 1.5, m)
+        box(name + "_middle", -0.35, 0.35, 0.1, D - 0.1, 1.5, H - 1.5, m)
+        for s in (-1, 1):
+            box(name + "_shelf", *sorted((s * 0.35, s * (W - 1.5))), 0.1, D - 0.1, H / 2 - 0.35, H / 2 + 0.35, m)
+        core.footprint(name, -W, W, 0, D, H)
+    return H
+
+
+SLEEVES = (226, 217, 200), (150, 156, 138), (196, 142, 112)
+
+
+def record(name, c, z, label):
+    """A 12 inch record lying with its face at height z."""
+    cyl(name, c, z - 0.12, z, 5.94, mat("appliance_black", (22, 22, 23)), seg=72)
+    with tag(group="N"):
+        cyl(name + "_label", c, z, z + 0.02, 1.95, mat("fabric", label), seg=40)
+        cyl(name + "_hole", c, z + 0.02, z + 0.03, 0.15, mat("fabric", (20, 20, 20)), seg=12)
+
+
+def premiere_t1(name, x, y, facing, z, room):
+    """Victrola Premiere T1 Turntable System: turntable 16 1/2 x 13 5/8, lid up, between its speakers, 6 1/8 x 7 1/2 x 8 7/8."""
+    wood, bk, al = mat("wood", (70, 50, 40)), mat("appliance_black", (26, 26, 27)), mat("nickel", (150, 150, 152))
+    with _piece(x, y, facing, room, None):
+        for u in (-6.6, 6.6):
+            for v in (2.6, 12.6):
+                cyl(name + "_foot", (u, v), z, z + 0.9, 0.95, bk, seg=20)
+        box(name + "_body", -8.25, 8.25, 1.0, 14.6, z + 0.9, z + 2.5, bk)
+        box(name + "_deck", -8.25, 8.25, 1.0, 14.6, z + 2.5, z + 2.75, wood)
+        cyl(name + "_platter", (-1.3, 7.9), z + 2.75, z + 3.45, 5.8, bk, seg=72)
+        record(name + "_record", (-1.3, 7.9), z + 3.6, (72, 104, 112))
+        cyl(name + "_spindle", (-1.3, 7.9), z + 3.6, z + 4.0, 0.14, al, seg=10)
+        cyl(name + "_knob", (-6.9, 13.3), z + 2.75, z + 3.4, 0.75, al, seg=24)
+        cyl(name + "_pivot", (6.3, 4.2), z + 2.75, z + 4.5, 1.05, bk, seg=24)
+        cyl(name + "_weight", (6.3, z + 4.7), 1.9, 3.1, 0.7, bk, axis="v", seg=20)
+        tube(name + "_tonearm", [(6.3, 2.4, z + 4.7), (6.3, 11.0, z + 4.5), (5.9, 12.2, z + 4.35)], 0.2, bk, seg=8)
+        box(name + "_shell", 5.45, 6.15, 11.9, 13.2, z + 3.95, z + 4.35, bk)
+        gl = mat("glass")   # the lid, open
+        box(name + "_lid", -8.2, 8.2, 0.55, 0.7, z + 3.0, z + 16.2, gl)
+        box(name + "_lid", -8.2, 8.2, 0.7, 3.2, z + 16.05, z + 16.2, gl)
+        for s in (-1, 1):
+            box(name + "_lid", *sorted((s * 8.2, s * 8.05)), 0.7, 3.2, z + 3.0, z + 16.05, gl)
+            u = s * 11.55
+            _soft(name + "_speaker", u - 3.05, u + 3.05, 4.2, 11.5, z + 0.1, z + 9.0, wood, r=0.55)
+            _soft(name + "_front", u - 2.95, u + 2.95, 11.0, 11.7, z + 0.2, z + 8.9, bk, r=0.3)
+            for zc, r in ((z + 3.4, 2.15), (z + 7.1, 0.95)):
+                cyl(name + "_ring", (u, zc), 11.7, 11.85, r, mat("appliance_black", (52, 52, 54)), axis="v", seg=36)
+                with tag(group="N"):
+                    cyl(name + "_cone", (u, zc), 11.85, 11.87, r * 0.84, mat("fabric", (22, 22, 23)), axis="v", seg=32)
+                    core.ellipsoid(name + "_dome", (u, 11.87, zc), (r * 0.36, 0.2, r * 0.36), mat("fabric", (46, 46, 48)), seg=16)
+
+
+def wall_records(name, x, y, facing, z, gap, room):
+    """Three records on the wall in plain sleeves, 12 3/8 square, each drawn a little way out; z is their middle."""
+    h, out = 12.375 / 2, 3.3
+    with _piece(x, y, facing, room, None):
+        for i, paper in enumerate(SLEEVES):
+            u, n = (i - 1) * (2 * h + out + gap) - out / 2, "%s_%d" % (name, i)
+            box(n + "_sleeve", u - h, u + h, 0.02, 0.5, z - h, z + h, mat("fabric", paper))
+            cyl(n + "_vinyl", (u + h + out - 5.94, z), 0.1, 0.35, 5.94, mat("appliance_black", (22, 22, 23)), axis="v", seg=96)
+
+
 # ------------------------------------------------------------------ bedroom
 def kleppstad(name, x, y, facing, room):
     """KLEPPSTAD queen bed, 62 1/4 x 81 7/8, headboard 33 7/8, with a 10 inch mattress and made up in white."""
@@ -392,6 +606,68 @@ def zz(name, x, y, z, height, pot_r, pot_h, pot_rgb, room):
                 blade(bm, line[8], yaw, 1.1, 2.6, 0.65, shape, 0.4, 1, rows=5)
             core.emit(name + "_leaves", bm, [mat("plant", c) for c in ((52, 98, 42), (74, 122, 52))], True)
     return z + pot_h
+
+
+def strelitzia(name, x, y, height, pot_r, pot_h, pot_rgb, room):
+    """Strelitzia nicolai: paddle leaves on long stalks that fan out from the pot. Its back is to the west."""
+    rs = random.Random(5)
+    shape = lambda t: (math.sin(math.pi * min(1, max(0.0, t)) ** 0.8) ** 0.7) if 0 < t < 1 else 0.03
+    with _piece(x, y, "S", room, None):
+        pot(name, pot_r, pot_h, pot_rgb)
+        with tag(group="P"):
+            bm = bmesh.new()
+            # way round in degrees (0: into the room), how high the stalk ends, how far out, and the leaf's length
+            for yaw, h, out, L in ((8, 0.74, 5.5, 14), (64, 0.92, 2.5, 13), (-58, 0.84, 4.0, 14), (118, 0.70, 3.5, 11), (-112, 0.76, 2.5, 11), (30, 0.52, 7.0, 12), (-28, 0.46, 8.0, 12), (96, 0.42, 6.5, 11),
+                                   (-88, 0.38, 6.5, 11), (170, 0.95, 1.0, 9), (20, 0.30, 6.5, 9)):
+                a, z = math.radians(yaw + rs.uniform(-6, 6)), pot_h + (height - pot_h) * h - 2
+                c, s = math.cos(a), math.sin(a)
+                line = curve([(0.8 * c, 0.8 * s, pot_h - 1.2), (0.3 * out * c, 0.3 * out * s, pot_h + 0.55 * (z - pot_h)), (out * c, out * s, z)], 4)
+                tube(name + "_stalk", line, 0.24, mat("plant", (96, 128, 66)), seg=6)
+                blade(bm, line[-1], a, 0.95 if h > 0.6 else 0.7, L, L * 0.21, shape, rs.uniform(0.7, 1.15), rs.choice((0, 0, 1)), fold=0.28, wave=0.05, rows=12)
+            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.001)
+            core.emit(name + "_leaves", bm, [mat("plant", c) for c in ((62, 102, 50), (80, 120, 60))], True)
+        core.footprint(name, -pot_r, pot_r, -pot_r, pot_r, pot_h)
+
+
+def peace_lily(name, x, y, height, pot_r, pot_h, pot_rgb, room):
+    """Spathiphyllum: a full clump of dark lance leaves, and three white flowers above it."""
+    rs = random.Random(9)
+    leaf = lambda t: math.sin(math.pi * max(0.01, min(0.99, t ** 0.85))) ** 0.9
+    with _piece(x, y, "S", room, None):
+        pot(name, pot_r, pot_h, pot_rgb)
+        with tag(group="P"):
+            bm = bmesh.new()
+            for i in range(30):
+                a, k = i * 2.4 + rs.uniform(-0.25, 0.25), (i + 0.5) / 30   # the outer leaves are the low ones
+                c, s, out, z = math.cos(a), math.sin(a), 1.2 + 4.2 * (1 - k), pot_h + (height - 7 - pot_h) * (0.28 + 0.6 * k)
+                line = curve([(0.9 * c, 0.9 * s, pot_h - 1.1), (0.45 * out * c, 0.45 * out * s, pot_h + 0.6 * (z - pot_h)), (out * c, out * s, z)], 3)
+                tube(name + "_stalk", line, 0.1, mat("plant", (84, 118, 60)), seg=5)
+                blade(bm, line[-1], a, 0.35 + 0.7 * k, rs.uniform(6.2, 7.8), 1.25, leaf, rs.uniform(0.9, 1.4), rs.choice((0, 0, 1)), fold=0.25, wave=0.05, rows=8)
+            for a, out, h in ((0.6, 2.2, 1.0), (2.9, 1.6, 0.93), (4.6, 2.6, 0.9)):
+                c, s, z = math.cos(a), math.sin(a), pot_h + (height - pot_h) * h - 3
+                line = curve([(0.4 * c, 0.4 * s, pot_h - 1), (0.4 * out * c, 0.4 * out * s, pot_h + 0.6 * (z - pot_h)), (out * c, out * s, z)], 4)
+                tube(name + "_flower_stalk", line, 0.1, mat("plant", (124, 150, 88)), seg=5)
+                blade(bm, line[-1], a + math.pi, 1.25, 3.6, 1.05, leaf, -0.5, 2, fold=0.45, rows=8)
+                top = line[-1] + Vector((0.25 * c, 0.25 * s, 0.3))
+                tube(name + "_spadix", [top, top + Vector((0, 0, 1.6))], 0.2, mat("plant", (226, 216, 160)), seg=8)
+            core.emit(name + "_leaves", bm, [mat("plant", c) for c in ((48, 84, 42), (62, 102, 50), (240, 240, 230))], True)
+        core.footprint(name, -pot_r, pot_r, -pot_r, pot_r, pot_h)
+
+
+def dragon_tree(name, x, y, z, height, pot_r, pot_h, pot_rgb, room):
+    """Dracaena marginata, one small stem under a burst of narrow leaves."""
+    rs = random.Random(2)
+    shape = lambda t: 1.0 - 0.9 * t ** 2
+    with _piece(x, y, "S", room, None):
+        pot(name, pot_r, pot_h, pot_rgb, z)
+        with tag(group="P"):
+            top = z + pot_h + (height - pot_h) * 0.34
+            tube(name + "_stem", [(0, 0, z + pot_h - 1.1), (0.15, 0.1, top)], 0.3, mat("plant", (128, 106, 84)), seg=8)
+            bm = bmesh.new()
+            for i in range(38):
+                k = i / 37
+                blade(bm, Vector((0.15, 0.1, top - 0.9 + 1.1 * k)), i * 2.4, 0.25 + 1.1 * k + rs.uniform(-0.1, 0.1), rs.uniform(5.0, 6.2), 0.19, shape, rs.uniform(0.4, 0.9) * (1.15 - 0.7 * k), rs.choice((0, 0, 1)), rows=6)
+            core.emit(name + "_leaves", bm, [mat("plant", c) for c in ((62, 92, 48), (84, 112, 58))], True)
 
 
 # ------------------------------------------------------------------ built-ins the kit has no part for
