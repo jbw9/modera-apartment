@@ -94,19 +94,25 @@ def poang(name, x, y, facing, room):
         core.footprint(name, -13.4, 13.4, 1, 31, 39.4)
 
 
-def bergmund(name, x, y, facing, room):
-    """BERGMUND counter stool, 17 3/4 x 18 7/8 x 38 1/4, seat 24 3/8; (x, y) is its middle."""
-    m, w = mat("fabric", (122, 124, 128)), mat("trim_paint", (238, 238, 234))
+def nordviken(name, x, y, facing, room):
+    """NORDVIKEN counter stool, 15 3/4 x 17 3/4 x 34 5/8, seat 24 3/8, with a 2 inch AKERVINDEFLY cushion on it; (x, y) is its middle."""
+    w, sh = mat("trim_paint", (240, 240, 237)), 24.4
     with _piece(x, y, facing, room, None):
-        _soft(name + "_seat", -8.4, 8.4, -7.0, 9.1, 20.4, 24.4, m, r=1.1, puff=0.35)
-        _soft(name + "_back", -8.0, 8.0, -9.3, -6.6, 20.6, 38.2, m, r=1.0, puff=0.3, lean=4)
-        for u in (-7.3, 7.3):
-            box(name + "_leg", u - 0.75, u + 0.75, 6.9, 8.4, 0, 20.6, w)
-            box(name + "_leg", u - 0.75, u + 0.75, -8.6, -7.1, 0, 21.0, w)
-            box(name + "_rail", u - 0.4, u + 0.4, -7.1, 6.9, 10.6, 12.0, w)
-        box(name + "_rail", -6.6, 6.6, 7.2, 8.1, 7.2, 8.8, w)
-        box(name + "_rail", -6.6, 6.6, -8.2, -7.4, 10.6, 12.0, w)
-        core.footprint(name, -8.9, 8.9, -9.4, 9.4, 38.2)
+        for s in (-1, 1):
+            a, b = sorted((s * 6.3, s * 7.7))
+            ribbon(name + "_post", [(-8.1, 0), (-7.3, 8), (-6.6, 17), (-6.3, 24), (-6.9, 29), (-8.0, 34.6)], a, b, 1.5, w)
+            box(name + "_leg", a, b, 6.3, 7.8, 0, sh - 0.8, w)
+            box(name + "_apron", *sorted((s * 6.6, s * 7.4)), -6.0, 6.3, sh - 3.2, sh - 0.8, w)
+            box(name + "_rail", *sorted((s * 6.6, s * 7.3)), -7.0, 6.3, 7.6, 9.2, w)
+        box(name + "_apron", -6.3, 6.3, 6.6, 7.4, sh - 3.2, sh - 0.8, w)
+        box(name + "_apron", -6.3, 6.3, -6.7, -6.0, sh - 3.2, sh - 0.8, w)
+        box(name + "_foot", -6.3, 6.3, 6.5, 7.6, 4.2, 5.5, w)
+        box(name + "_rail", -6.3, 6.3, -7.4, -6.6, 11.0, 12.4, w)
+        box(name + "_seat", -7.85, 7.85, -5.5, 8.1, sh - 0.8, sh, w)
+        box(name + "_seat", -6.25, 6.25, -6.9, -5.5, sh - 0.8, sh, w)
+        ribbon(name + "_back", [(-7.35, 29.9), (-7.65, 32.2), (-8.05, 34.5)], -6.3, 6.3, 0.75, w)
+        _soft(name + "_cushion", -7.4, 7.4, -5.4, 9.6, sh, sh + 2.0, mat("fabric", (224, 220, 211)), r=0.7, puff=0.15)
+        core.footprint(name, -7.9, 7.9, -8.8, 9.6, 34.6)
 
 
 def rug(name, x, y, width, depth, rgb, room):
@@ -418,31 +424,37 @@ def premiere_t1(name, x, y, facing, z, room):
                     core.ellipsoid(name + "_dome", (u, 11.87, zc), (r * 0.36, 0.2, r * 0.36), mat("fabric", (46, 46, 48)), seg=16)
 
 
-def wall_records(name, x, y, facing, z, gap, room):
-    """Three records on the wall in plain sleeves, 12 3/8 square, each drawn a little way out; z is their middle."""
+def wall_records(name, x, y, facing, z, gap, papers, room):
+    """Records on the wall in plain sleeves, 12 3/8 square, each drawn a little way out; z is their middle."""
     h, out = 12.375 / 2, 3.3
     with _piece(x, y, facing, room, None):
-        for i, paper in enumerate(SLEEVES):
-            u, n = (i - 1) * (2 * h + out + gap) - out / 2, "%s_%d" % (name, i)
+        for i, paper in enumerate(papers):
+            u, n = (i - (len(papers) - 1) / 2) * (2 * h + out + gap) - out / 2, "%s_%d" % (name, i)
             box(n + "_sleeve", u - h, u + h, 0.02, 0.5, z - h, z + h, mat("fabric", paper))
             cyl(n + "_vinyl", (u + h + out - 5.94, z), 0.1, 0.35, 5.94, mat("appliance_black", (22, 22, 23)), axis="v", seg=96)
 
 
-# ------------------------------------------------------------------ bedroom
-def kleppstad(name, x, y, facing, room):
-    """KLEPPSTAD queen bed, 62 1/4 x 81 7/8, headboard 33 7/8, with a 10 inch mattress and made up in white."""
-    fr, hb, md, ms = mat("trim_paint", (240, 240, 237)), mat("fabric", (222, 208, 190)), mat("fabric", (243, 242, 238)), mat("fabric", (198, 201, 188))
-    W, L, v0, zr, zm = 31.1, 81.9, 0.9, 11.2, 19.5
+def sleeve(name, x, y, facing, u, v, z, paper, room):
+    """The sleeve of the record that is playing, standing empty in the shelf and leaning back a little."""
     with _piece(x, y, facing, room, None):
-        _soft(name + "_headboard", -W, W, v0, v0 + 1.7, 15.5, 33.9, hb, r=0.5, puff=0.3)
+        slab(name, 12.375, 12.375, 0.3, u, v, z, 6, mat("fabric", paper))
+
+
+# ------------------------------------------------------------------ bedroom
+def vevelstad(name, x, y, facing, room):
+    """VEVELSTAD full bed, white steel, 55 1/2 x 77 1/2 x 10 5/8, with a 4 3/4 inch mattress, the owner's topper and pillow, made up in white."""
+    fr, md, ms = mat("trim_paint", (240, 240, 237)), mat("fabric", (243, 242, 238)), mat("fabric", (224, 214, 201))
+    W, L, v0, zr, zm = 27.75, 77.5, 0.6, 10.6, 16.6
+    with _piece(x, y, facing, room, None):
         for s in (-1, 1):
-            box(name + "_leg", *sorted((s * W, s * (W - 1.2))), v0, v0 + 1.2, 0, 16, fr)
-            box(name + "_leg", *sorted((s * W, s * (W - 1.2))), L - 1.2, L, 0, zr, fr)
-            box(name + "_rail", *sorted((s * W, s * (W - 1.2))), v0 + 1.2, L - 1.2, zr - 3, zr, fr)
-        box(name + "_rail", -W + 1.2, W - 1.2, L - 1.2, L, zr - 3, zr, fr)
-        box(name + "_slats", -W + 1.2, W - 1.2, v0 + 2, L - 1.2, zr - 2, zr - 1, mat("wood", BIRCH))
-        box(name + "_midleg", -0.7, 0.7, 39, 40.4, 0, zr - 2, fr)
-        _soft(name + "_mattress", -29.8, 29.8, 2.8, 80.9, zr - 1, zm, ms, r=1.8)
+            for v in (v0, v0 + L - 1.3):
+                box(name + "_leg", *sorted((s * W, s * (W - 1.3))), v, v + 1.3, 0, zr, fr)
+            box(name + "_rail", *sorted((s * W, s * (W - 0.9))), v0 + 1.3, v0 + L - 1.3, 7.9, zr, fr)
+        for v in (v0, v0 + L - 0.9):
+            box(name + "_rail", -W + 1.3, W - 1.3, v, v + 0.9, 7.9, zr, fr)
+        box(name + "_slats", -W + 0.9, W - 0.9, v0 + 0.9, v0 + L - 0.9, 8.6, 9.3, mat("wood", BIRCH))
+        box(name + "_midleg", -0.7, 0.7, 39, 40.4, 0, 8.6, fr)
+        _soft(name + "_mattress", -26.5, 26.5, 1.8, 76.3, 9.3, zm, ms, r=1.6)
         rng = random.Random(4)
         bm = bmesh.new()   # the duvet: a soft sheet with shallow folds, hanging over the sides and the foot
         U, V = 64, 60
@@ -450,15 +462,15 @@ def kleppstad(name, x, y, facing, room):
         vs = []
         for j in range(V + 1):
             for i in range(U + 1):
-                u, v = -43 + 86 * i / U, 24 + 69 * j / V
+                u, v = -38 + 76 * i / U, 24 + 64.4 * j / V
                 fold = sum(a * math.sin(p * u + q * v + o) for p, q, o, a in ph)
-                du, dv = max(0.0, abs(u) - 29.6), max(0.0, v - 80.6)
+                du, dv = max(0.0, abs(u) - 26.8), max(0.0, v - 77.0)
                 top = zm + 1.9 + fold + 0.5 * math.exp(-((v - 26) / 3.0) ** 2)
                 d = math.hypot(du, dv)
-                out = min(d, 1.9) + 0.35 * math.sin(0.32 * (v if du > dv else u) + 1.0) * min(1.0, d / 5)
+                out = min(d, 2.3) + 0.35 * math.sin(0.32 * (v if du > dv else u) + 1.0) * min(1.0, d / 5)
                 z = top - max(0.0, d - 1.2) * 0.985 - 0.35 * min(d, 1.2)
                 a = math.atan2(dv, du) if d else 0
-                vs.append(bm.verts.new((math.copysign(min(abs(u), 29.6) + out * math.cos(a) * (du > 0), u), min(v, 80.6) + out * math.sin(a) * (dv > 0), max(z, zr - 2.5))))
+                vs.append(bm.verts.new((math.copysign(min(abs(u), 26.8) + out * math.cos(a) * (du > 0), u), min(v, 77.0) + out * math.sin(a) * (dv > 0), max(z, 6.5))))
         for j in range(V):
             for i in range(U):
                 k = j * (U + 1) + i
@@ -467,10 +479,9 @@ def kleppstad(name, x, y, facing, room):
         ob = core.emit(name + "_duvet", bm, md, True)
         sol = ob.modifiers.new("thick", "SOLIDIFY")
         sol.thickness, sol.offset = 1.1 * core.IN, -1
-        _soft(name + "_fold", -31.2, 31.2, 23.0, 35.5, zm + 1.4, zm + 3.3, md, r=0.9, puff=0.35)
-        for s in (-1, 1):
-            _pillow(name + "_pillow", s * 14.6, 12.3, zm + 0.1, 26, 18.5, 7.0, md, lean=56, roll=s * 2)
-        core.footprint(name, -W, W, v0, L, 22)
+        _soft(name + "_fold", -28.1, 28.1, 23.0, 35.5, zm + 1.4, zm + 3.3, md, r=0.9, puff=0.35)
+        _pillow(name + "_pillow", 0, 12.6, zm + 0.1, 26, 18.5, 6.5, md, lean=72, roll=1)
+        core.footprint(name, -W, W, v0, v0 + L, 19)
     return zm + 3
 
 

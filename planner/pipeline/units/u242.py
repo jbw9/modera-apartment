@@ -171,21 +171,15 @@ p.vittsjo("coffee_table", 64, 119, R)
 p.kinnahult("floor_lamp", 11, 161, R)
 p.blanket("throw", 57.9, SOFA_Y - 26, seat + 0.4, "E", 20, 27, 8.5, (220, 203, 166), R)
 for i, x in enumerate((63, 88)):
-    p.bergmund("stool_%d" % i, x, 215.5, "S", R)
-TV_LIVING, TV_BEDROOM = (129.5, 102, 270), (157.5, 76, 90)   # x, y, and the way the screen faces
+    p.nordviken("stool_%d" % i, x, 215.5, "S", R)
+TV_LIVING, TV_BEDROOM = (129.5, 102, 270), (157.5, 91, 90)   # x, y, and the way the screen faces
 with p.relocating(*TV_LIVING, *TV_BEDROOM) as tv_move:
     p.rolling_tv("tv")
-DESK_Y = 196
-top = p.sandsberg("desk", 0, DESK_Y, "E", R)
-p.monitor_arm("monitor", 0.5, DESK_Y, "E", top, -12.6, (4.4, 10.0), R)
-p.macbook("macbook", 9.5, DESK_Y + 14.6, 96, top, R)
-p.keychron("keyboard", 17.5, DESK_Y - 4.4, "E", top, R)
-p.dragon_tree("dragon_tree", 6.0, DESK_Y - 18.6, top, 13.5, 2.6, 5.0, (240, 238, 232), R)
-p.flintan("desk_chair", 43, DESK_Y - 1, 262, R)
 RECORDS_Y = 46
 top = p.kallax("kallax", 140, RECORDS_Y, "W", R)
 p.premiere_t1("record_player", 140, RECORDS_Y, "W", top, R)
-p.wall_records("records", 140, RECORDS_Y, "W", 64, 2.2, R)
+p.wall_records("records", 140, RECORDS_Y, "W", 62, 3.0, p.SLEEVES[:2], R)   # two of the three: the third is on the player
+p.sleeve("sleeve", 140, RECORDS_Y, "W", 6.95, 12.2, 15.5, p.SLEEVES[2], R)
 p.fig("fig", 11.5, 13, 36, 5.3, 10.2, (236, 234, 228), R)
 p.strelitzia("strelitzia", 15, 43, 42, 5.0, 9.5, (184, 176, 164), R)
 p.zz("zz", 50, 229.5, 36, 17.5, 3.3, 5.4, (214, 206, 192), "Kitchen")
@@ -195,19 +189,26 @@ p.drape("sheer2", 67.5, 0, "S", 55, 104, None, 54, 38, 98, LINEN, 2.7, 1.0, R)
 
 # ------------------------------------------------------------------ bedroom furniture
 R = "Bedroom"
-BED_Y = 72
-p.kleppstad("bed", 273.5, BED_Y, "W", R)
-ns = p.kronoren("nightstand", 273.5, BED_Y + 41.5, "W", R)
+BED_Y = 91
+p.vevelstad("bed", 273.5, BED_Y, "W", R)
+ns = p.kronoren("nightstand", 273.5, BED_Y + 38, "W", R)
 p.drape("curtain", 211, 0, "S", 36, 103, ("black_metal",), -35, -21, 98, (212, 201, 176), 3.3, 1.35, R)
 p.drape("curtain2", 211, 0, "S", 36, 103, None, 35, 21, 98, (212, 201, 176), 3.3, 1.35, R)
-p.snake("snake", 262, 12, 27, 5.2, 9.0, (150, 152, 150), R)
-p.peace_lily("peace_lily", 243, 14, 27, 3.3, 6.0, (240, 238, 232), R)
-f.wall_mirror("mirror", 257, 157, "N", width=11.75, height=59, z=30.6, frame="trim_paint", room=R)
+p.snake("snake", 265.5, 148.5, 27, 5.2, 9.0, (150, 152, 150), R)
+p.peace_lily("peace_lily", 190, 13, 27, 3.3, 6.0, (240, 238, 232), R)
+f.wall_mirror("mirror", 249.5, 157, "N", width=11.75, height=59, z=30.6, frame="trim_paint", room=R)
+DESK_Y = 28.5   # between the window and the bed, side on to the daylight and clear of the heater
+top = p.sandsberg("desk", 273.5, DESK_Y, "W", R)
+p.monitor_arm("monitor", 273, DESK_Y, "W", top, 12.6, (-4.4, 10.0), R)
+p.macbook("macbook", 264, DESK_Y + 14.6, 264, top, R)
+p.keychron("keyboard", 256, DESK_Y - 4.4, "W", top, R)
+p.dragon_tree("dragon_tree", 267.5, DESK_Y - 17.6, top, 13.5, 2.6, 5.0, (240, 238, 232), R)
+p.flintan("desk_chair", 230.5, DESK_Y - 1, 82, R)   # stands in for the office chair they have
 
 # ------------------------------------------------------------------ Oasis Ambients, one pack of four
 for n, x, y, toward, z, room in (("ambient_window", 24.5, 8.5, "N", 0, "Living"),       # floor, beside the fig, up the window wall
                                  ("ambient_tv", 132.5, 66, "E", 0, "Living"),           # floor, beside the television
-                                 ("ambient_bed", 267.5, BED_Y + 44, "E", ns, "Bedroom"),     # on the nightstand
+                                 ("ambient_bed", 267.5, BED_Y + 40.5, "E", ns, "Bedroom"),     # on the nightstand
                                  ("ambient_kitchen", 7, 341, "W", 36, "Kitchen")):      # in the counter's corner
     oasis.ambient(n, x, y, toward, z=z, kit="A", room=room)
 
@@ -224,15 +225,16 @@ VIEWS = {   # eye, target
     "02_kitchen": ((112, 226, 63), (40, 345, 46)),
     "03_living": ((112, 205, 63), (48, 20, 36)),
     "04_living_back": ((118, 12, 63), (48, 250, 34)),
-    "05_bedroom": ((176, 150, 63), (232, 10, 36)),
+    "05_bedroom": ((172, 150, 63), (246, 40, 30)),
     "06_bedroom_back": ((240, 10, 63), (168, 130, 34)),
     "07_bath": ((168, 300, 63), (258, 330, 36)),
     "08_laundry": ((232, 330, 63), (196, 240, 38)),
     "09_sofa": ((122, 60, 56), (20, 118, 20)),
     "10_closet": ((206, 168, 63), (262, 226, 50)),
     "11_peninsula": ((120, 170, 63), (40, 240, 36)),
-    "12_desk": ((84, 168, 60), (8, 198, 36)),
+    "12_desk": ((186, 50, 60), (268, 27, 34)),
     "13_records": ((72, 78, 58), (140, 44, 44)),
+    "15_bed": ((180, 138, 50), (205, 112, 10)),
     "14_window": ((92, 92, 60), (12, 26, 28)),
 }
 names = [a for a in ARGS[1:] if "=" not in a and a != "bake"]

@@ -15,7 +15,7 @@ export interface Item {
 }
 
 const ikea = (slug: string) => ({ shop: 'IKEA', url: `https://www.ikea.com/us/en/p/${slug}/` });
-const BED = [232, 72, 26] as [number, number, number], AT_BED = [176, 128] as [number, number];
+const BED = [236, 91, 18] as [number, number, number], AT_BED = [176, 143] as [number, number];
 
 export const ROOMS: { room: string; items: Item[] }[] = [
   {
@@ -36,8 +36,7 @@ export const ROOMS: { room: string; items: Item[] }[] = [
   {
     room: 'Desk',
     items: [
-      { name: 'SANDSBERG table', what: 'Black, steel legs. Its top is solid board, so a monitor arm can clamp to it', size: '43¼ × 26⅜ × 29½ in', ...ikea('sandsberg-table-black-s29420393'), usd: 69.99, note: '4.7 of 5 from 1,208 buyers. An outlet sits right behind it.', at: [12, 196, 32], see: [86, 200] },
-      { name: 'FLINTAN office chair', what: 'Beige, with armrests, mesh back and lumbar support', size: 'Seat 18⅛ × 19¼, 17¾ to 22⅞ high', ...ikea('flintan-office-chair-with-armrests-beige-s49424465'), usd: 119.99, note: '4.5 of 5 from 764 buyers. “Very comfy and easy to put together.”', at: [43, 195, 24], see: [96, 164] },
+      { name: 'SANDSBERG table', what: 'Black, steel legs. Its top is solid board, so a monitor arm can clamp to it', size: '43¼ × 26⅜ × 29½ in', ...ikea('sandsberg-table-black-s29420393'), usd: 69.99, note: '4.7 of 5 from 1,208 buyers. An outlet sits right behind it.', at: [262, 28, 32], see: [196, 50] },
     ],
   },
   {
@@ -50,22 +49,22 @@ export const ROOMS: { room: string; items: Item[] }[] = [
   {
     room: 'Kitchen',
     items: [
-      { name: 'BERGMUND counter stool', what: 'Padded seat and back, medium grey, washable cover', size: '17¾ × 18⅞ × 38¼ in, seat 24⅜', ...ikea('bergmund-bar-stool-with-backrest-counter-height-white-gunnared-medium-grey-s39471787'), usd: 155, n: 2, note: '4.3 of 5 from 107 buyers. “The seat and backrest cushioning is so comfortable.”', at: [75, 215, 28], see: [112, 176] },
+      { name: 'NORDVIKEN counter stool', what: 'White pine, with a back', size: '15¾ × 17¾ × 34⅝ in, seat 24⅜', ...ikea('nordviken-bar-stool-with-backrest-counter-height-white-60424690'), usd: 60, n: 2, note: '4.5 of 5 from 111 buyers. One found it “more comfortable than I expected”.', at: [75, 215, 28], see: [112, 176] },
+      { name: 'ÅKERVINDEFLY cushion', what: 'Beige memory foam for the stools, washable cover', size: '15 × 15, 2 in thick', ...ikea('akervindefly-chair-pad-beige-30560207'), usd: 14.99, n: 2, note: '4.6 of 5 from 580 buyers. It reaches about 1½ inches past the front of the seat.', at: [75, 215, 28], see: [112, 176] },
     ],
   },
   {
     room: 'Bedroom',
     items: [
-      { name: 'KLEPPSTAD queen bed', what: 'White frame, beige padded headboard', size: '62¼ × 81⅞ × 33⅞ in', ...ikea('kleppstad-bed-frame-white-vissle-beige-00492682'), usd: 199, at: BED, see: AT_BED },
-      { name: 'VESTERÖY queen mattress', what: 'Pocket springs, firm', size: '59⅞ × 79½ in', ...ikea('vesteroey-pocket-spring-mattress-firm-white-00645005'), usd: 299, note: '4.2 of 5 from 3,646 buyers.', at: BED, see: AT_BED },
-      { name: 'KRONÖREN nightstand', what: 'Pine, one drawer', size: '15⅜ × 12⅝ × 21⅝ in', ...ikea('kronoeren-nightstand-pine-60637074'), usd: 19.99, at: [266, 114, 22], see: [214, 138] },
+      { name: 'VEVELSTAD bed frame, full', what: 'White steel, with slats. 7⅞ in clear below for storage boxes', size: '55½ × 77½ × 10⅝ in', ...ikea('vevelstad-bed-frame-white-00506434'), usd: 129, note: '4.4 of 5 from 335 buyers.', at: BED, see: AT_BED },
+      { name: 'ÅSVANG mattress, full', what: 'Foam, medium firm, washable cover. Thin, so your Casper topper goes on it', size: '53⅛ × 74⅜ in, 4¾ in thick', ...ikea('asvang-foam-mattress-medium-firm-white-40481399'), usd: 179, note: '3.9 of 5 from 201 buyers.', at: BED, see: AT_BED },
+      { name: 'KRONÖREN nightstand', what: 'Pine, one drawer', size: '15⅜ × 12⅝ × 21⅝ in', ...ikea('kronoeren-nightstand-pine-60637074'), usd: 19.99, at: [266, 129, 22], see: [214, 146] },
       { name: 'ÄNGSLILJA duvet cover set', what: 'White, full/queen, with pillowcases', size: '86 × 86 in', ...ikea('aengslilja-duvet-cover-and-pillowcase-s-white-00318541'), usd: 39.99, at: BED, see: AT_BED },
       { name: 'SÄFFEROT duvet', what: 'Light warm, full/queen', size: '86 × 86 in', ...ikea('saefferot-duvet-insert-light-warm-30457074'), usd: 29.99, at: BED, see: AT_BED },
-      { name: 'LAPPTÅTEL pillow', what: 'For side and back sleepers', size: '20 × 26 in', ...ikea('lapptatel-pillow-side-back-sleeper-90460380'), usd: 7.99, n: 2, at: [262, 72, 26], see: AT_BED },
-      { name: 'DVALA fitted sheet', what: 'Grey-green, queen', size: '60 × 80 in', ...ikea('dvala-fitted-sheet-gray-green-60549652'), usd: 10.99, at: BED, see: AT_BED },
-      { name: 'ROSENMANDEL curtains', what: 'Yellow-beige, room darkening, one pair', size: '53 × 98 in each', ...ikea('rosenmandel-room-darkening-curtains-1-pair-yellow-beige-with-heading-tape-20539075'), usd: 29.99, at: [211, 1, 66], see: [190, 128] },
-      { name: 'RÄCKA curtain rod', what: 'Black, for the bedroom', size: '47¼ to 82⅝ in', ...ikea('raecka-curtain-rod-combination-black-s99929241'), usd: 15, at: [211, 1, 98], see: [190, 128] },
-      { name: 'FLAKNAN mirror', what: 'Full length, white', size: '11¾ × 59 in', ...ikea('flaknan-floor-mirror-white-40341568'), usd: 24.99, at: [257, 156, 54], see: [262, 128] },
+      { name: 'DVALA fitted sheet', what: 'Beige, full, for a mattress and topper up to 10 in together', size: '53 × 74 in', ...ikea('dvala-fitted-sheet-beige-10627765'), usd: 12.99, note: '4.3 of 5 from 3,215 buyers.', at: BED, see: AT_BED },
+      { name: 'ROSENMANDEL curtains', what: 'Yellow-beige, room darkening, one pair', size: '53 × 98 in each', ...ikea('rosenmandel-room-darkening-curtains-1-pair-yellow-beige-with-heading-tape-20539075'), usd: 29.99, at: [211, 1, 66], see: [180, 130] },
+      { name: 'RÄCKA curtain rod', what: 'Black, for the bedroom', size: '47¼ to 82⅝ in', ...ikea('raecka-curtain-rod-combination-black-s99929241'), usd: 15, at: [211, 1, 98], see: [180, 130] },
+      { name: 'FLAKNAN mirror', what: 'Full length, white', size: '11¾ × 59 in', ...ikea('flaknan-floor-mirror-white-40341568'), usd: 24.99, at: [249, 156, 54], see: [236, 128] },
     ],
   },
   {
@@ -75,12 +74,12 @@ export const ROOMS: { room: string; items: Item[] }[] = [
       { name: 'FÖRENLIG pot', what: 'White, for the fig', size: '9½ in', ...ikea('foerenlig-plant-pot-indoor-outdoor-white-40454819'), usd: 14.99, at: [12, 13, 8], see: [72, 46] },
       { name: 'Bird of paradise', what: 'Strelitzia, the tall one between the fig and the sofa', size: '42 high, 9¼ in pot', ...ikea('strelitzia-potted-plant-white-bird-of-paradise-10287049'), usd: 36.99, note: '4.8 of 5 from 114 buyers.', at: [15, 43, 28], see: [84, 78] },
       { name: 'FRÄKENVÄXT pot', what: 'Grey-beige, for the bird of paradise', size: '9½ in', ...ikea('fraekenvaext-plant-pot-indoor-outdoor-dark-gray-beige-00610609'), usd: 12.99, at: [15, 43, 8], see: [84, 78] },
-      { name: 'Dragon tree', what: 'Dracaena, the small one on the desk', size: '13¾ high, 4¼ in pot', ...ikea('dracaena-marginata-potted-plant-dragon-tree-1-stem-80177170'), usd: 5.99, at: [6, 177, 36], see: [58, 168] },
-      { name: 'KVASTSPIREA pot', what: 'Off-white, for the dragon tree', size: '4¾ in', ...ikea('kvastspirea-plant-pot-indoor-outdoor-off-white-20611028'), usd: 3.99, at: [6, 177, 32], see: [58, 168] },
-      { name: 'Snake plant', what: 'Sansevieria, by the bed', size: '23½ high, 8 in pot', ...ikea('sansevieria-potted-plant-mother-in-laws-tongue-20426691'), usd: 24.99, note: 'Copes with little light, which suits a north window.', at: [262, 12, 18], see: [206, 24] },
-      { name: 'NYPON pot', what: 'Grey, for the snake plant', size: '9½ in', ...ikea('nypon-plant-pot-indoor-outdoor-gray-00395624'), usd: 14.99, at: [262, 12, 8], see: [206, 24] },
-      { name: 'Peace lily', what: 'Spathiphyllum, white flowers, beside the snake plant', size: '27½ high, 6 in pot', ...ikea('spathiphyllum-potted-plant-peace-lily-00197902'), usd: 14.99, at: [243, 14, 18], see: [200, 34] },
-      { name: 'SOJABÖNA pot', what: 'White, for the peace lily', size: '6 in', ...ikea('sojaboena-plant-pot-white-70533575'), usd: 8.99, at: [243, 14, 4], see: [200, 34] },
+      { name: 'Dragon tree', what: 'Dracaena, the small one on the desk', size: '13¾ high, 4¼ in pot', ...ikea('dracaena-marginata-potted-plant-dragon-tree-1-stem-80177170'), usd: 5.99, at: [267, 11, 36], see: [222, 42] },
+      { name: 'KVASTSPIREA pot', what: 'Off-white, for the dragon tree', size: '4¾ in', ...ikea('kvastspirea-plant-pot-indoor-outdoor-off-white-20611028'), usd: 3.99, at: [267, 11, 32], see: [222, 42] },
+      { name: 'Snake plant', what: 'Sansevieria, by the bed', size: '23½ high, 8 in pot', ...ikea('sansevieria-potted-plant-mother-in-laws-tongue-20426691'), usd: 24.99, note: 'Copes with little light, so it can stand in the corner.', at: [265, 148, 18], see: [224, 134] },
+      { name: 'NYPON pot', what: 'Grey, for the snake plant', size: '9½ in', ...ikea('nypon-plant-pot-indoor-outdoor-gray-00395624'), usd: 14.99, at: [265, 148, 8], see: [224, 134] },
+      { name: 'Peace lily', what: 'Spathiphyllum, white flowers, by the bedroom window', size: '27½ high, 6 in pot', ...ikea('spathiphyllum-potted-plant-peace-lily-00197902'), usd: 14.99, at: [190, 13, 18], see: [204, 54] },
+      { name: 'SOJABÖNA pot', what: 'White, for the peace lily', size: '6 in', ...ikea('sojaboena-plant-pot-white-70533575'), usd: 8.99, at: [190, 13, 4], see: [204, 54] },
       { name: 'ZZ plant', what: 'Zamioculcas, on the counter', size: '17¾ high, 6 in pot', ...ikea('zamioculcas-potted-plant-aroid-palm-10069107'), usd: 12.99, at: [50, 229, 48], see: [88, 186] },
       { name: 'KÖRSBÄRSBJÖRK pot', what: 'Light grey-beige, for the ZZ plant', size: '6 in', ...ikea('koersbaersbjoerk-plant-pot-light-grey-beige-40591736'), usd: 8.99, at: [50, 229, 40], see: [88, 186] },
     ],
@@ -144,8 +143,8 @@ export function shoppingList(root: HTMLElement, show: (it: Item) => void, onLigh
   box.onchange = () => onLights(box.checked);
 
   const foot = el('div', 'l-foot');
-  foot.innerHTML = `<h3>Not counted</h3><p>Your TV, MacBook, monitor and its arm, Keychron, three records, and the magnetic knife holder you already have. The strips that hold the records on the wall are about $10.</p>
-    <p>Prices are from each shop’s own page on ${CHECKED}. Some are sale prices and can change. Delivery is extra: IKEA’s starts at $19 to $29 and depends on your address.</p>
+  foot.innerHTML = `<h3>Not counted</h3><p>Your TV, MacBook, monitor and its arm, Keychron, office chair, Casper topper, pillow, three records, and the magnetic knife holder you already have. Removable strips to hang two records are about $7.</p>
+    <p>Prices are from each shop’s own page on ${CHECKED}. Some are sale prices and can change. IKEA’s delivery to the lobby starts at $29, or $19 for IKEA Family members, which is free to join. To your room it starts at $69, or $59. It depends on your address. Oasis and Victrola ship free.</p>
     <h3>Measurements</h3><p>Rooms follow the floor plan. What it does not give, such as the 9 ft ceiling, the windows and the cabinets, is read from your video and can be off by an inch or two. Measure the bedroom door and the sofa wall before you order.</p>
     <p>The plan draws a sliding door with a balcony in the living room. Your video shows a window there, so the model has the window.</p>`;
   root.append(foot);
@@ -157,7 +156,7 @@ export function shoppingList(root: HTMLElement, show: (it: Item) => void, onLigh
     const most = money(BUDGET).slice(0, -3), over = Math.round(t - BUDGET);
     left.textContent = `${over > 0 ? `$${over} over ${most}` : `of ${most}`}, ${now ? 'Oasis lights included' : 'without the Oasis lights'}`;
     fill.style.width = Math.min(100, (100 * t) / BUDGET) + '%';
-    tax.textContent = `About ${money(t * (1 + TAX)).slice(0, -3)} with Seattle sales tax. Delivery is extra.`;
+    tax.textContent = `About ${money(t * (1 + TAX)).slice(0, -3)} with Seattle sales tax. IKEA delivery adds $29 or more.`;
     lamp.classList.toggle('off', !now);
   };
   lights(on);

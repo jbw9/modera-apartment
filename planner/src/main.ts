@@ -50,7 +50,8 @@ function sceneLevel(i: number) {
   return s.aim && full ? Math.round(THREE.MathUtils.clamp(s.aim / full, s.level * 0.6, Math.min(1, s.level * 1.4)) * 100) / 100 : s.level;
 }
 const PACK = { n: 4, usd: 160 };   // heyoasis.com, 1 Jan 2027
-let withLights = false;   // the Ambients are optional: without them they are neither shown nor counted
+let withLights = true;   // the Ambients are optional: without them they are neither shown nor counted
+let lent = false;   // the list leaves them out, and has them only while the Oasis view is open
 /** What is lit right now: Oasis mode is night with the unit's own fixtures off; comparing swaps them back in. */
 const lit = () => (oasis.on ? { day: 0, lamp: oasis.compare ? 1 : 0, oasis: oasis.compare ? 0 : oasis.level } : { day: light.day, lamp: light.lamp, oasis: 0 });
 /** Black-body colour in linear light (Tanner Helland's fit). */
@@ -557,8 +558,8 @@ async function load() {
   buildRoomLabels();
   mixOf.get('O') && (mixOf.get('O')!.key = 'M');
   for (const [k, m] of mixOf) m.key ??= k;
-  setupOasis();
   setupList();
+  setupOasis();
   setupPlaces();
   applyLight();
   captureProbes();
@@ -579,8 +580,11 @@ function setOasis(on: boolean) {
   light.exposure = on ? 3.2 : before.exposure;
   $<HTMLInputElement>('#l-exposure').value = String(light.exposure);
   document.body.classList.toggle('oasis', on);
-  if (on) { openSheet('light'); if (!withLights) setLights(true); }
-  else if (!SMALL) openSheet('list');
+  if (on) { openSheet('light'); if (!withLights) { lent = true; showLights(true); } }
+  else {
+    if (lent) { lent = false; showLights(false); }
+    if (!SMALL) openSheet('list');
+  }
   $('#toggle-oasis').classList.toggle('on', on);
   syncOasis();
 }
@@ -1221,8 +1225,9 @@ document.querySelectorAll<HTMLElement>('.shut').forEach((b) => (b.onclick = () =
 if (!SMALL && innerWidth > 1100) openSheet('list'); else openSheet('');
 
 // where the room buttons lead: a good place to stand, and the way to look from it
-const PLACES: [string, number, number, number, number][] = [['Living', 118, 196, 0.5, -0.16], ['Kitchen', 104, 250, 2.42, -0.14], ['Bedroom', 168, 140, -0.55, -0.16], ['Bath', 178, 300, -1.8, -0.2]];
-const BEDROOM_TV = [240, 124, 1.05, -0.12] as const;   // from beside the nightstand, when the television is in there
+const PLACES: [string, number, number, number, number][] = [['Living', 118, 196, 0.5, -0.16], ['Kitchen', 104, 250, 2.42, -0.14], ['Bedroom', 166, 142, -0.7, -0.18], ['Bath', 178, 300, -1.8, -0.2],
+  ['Desk', 192, 50, -1.24, -0.3], ['Records', 74, 62, -1.31, -0.2]];
+const BEDROOM_TV = [236, 138, 1.02, -0.12] as const;   // from beside the nightstand, when the television is in there
 function setupPlaces() {
   const nav = $('#places');
   for (const [name, u, v, yaw, pitch] of PLACES) {
@@ -1254,16 +1259,21 @@ function showItem(it: Item) {
   tagged = { pos: new THREE.Vector3(u * IN, (z + 6) * IN, v * IN), until: performance.now() + 9000 };
 }
 let list: ReturnType<typeof shoppingList>;
-function setLights(on: boolean) {
+function showLights(on: boolean) {
   withLights = on;
-  if (!on) setOasis(false);
   list.lights(on);
-  try { localStorage.setItem('unit242.lights', on ? '1' : '0'); } catch { /* private window */ }
   applyLight();
 }
+/** The switch in the list: the only thing that is remembered. */
+function setLights(on: boolean) {
+  lent = false;
+  if (!on) setOasis(false);
+  showLights(on);
+  try { localStorage.setItem('unit242.lights', on ? '1' : '0'); } catch { /* private window */ }
+}
 function setupList() {
-  let saved = false;   // with them the list is over the budget
-  try { saved = localStorage.getItem('unit242.lights') === '1'; } catch { /* private window */ }
+  let saved = true;
+  try { saved = localStorage.getItem('unit242.lights') !== '0'; } catch { /* private window */ }
   withLights = saved;
   list = shoppingList($('#panel-body'), showItem, setLights, saved);
 }
